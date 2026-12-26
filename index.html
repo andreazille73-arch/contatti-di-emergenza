@@ -70,10 +70,7 @@
     }
 
     html:not(.view-list) .home-view,
-    html:not(.view-list) .bottom-bar {
-      touch-action: manipulation;
-    }
-
+    html:not(.view-list) .bottom-bar,
     html:not(.view-list) input,
     html:not(.view-list) select,
     html:not(.view-list) button {
@@ -216,7 +213,7 @@
       border: 1.5px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 16px; /* evita zoom/jump automatico su iOS */
+      font-size: 16px;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -633,6 +630,30 @@
       display: flex;
       gap: 8px;
     }
+
+    @media print {
+      html, body {
+        position: static !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 0 !important;
+        touch-action: auto !important;
+      }
+      .top-bar, .bottom-bar, .header-actions, dialog {
+        display: none !important;
+      }
+      .list-view {
+        display: block !important;
+        padding: 0 !important;
+      }
+      .card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -715,8 +736,9 @@
           <span aria-hidden="true">▴</span>
         </button>
         <div class="dropdown-menu" id="ioMenu" role="menu">
-          <button type="button" class="dropdown-item" id="exportBtn" role="menuitem">Esporta backup (.json)</button>
-          <label class="dropdown-item" for="importInput" role="menuitem">Importa backup (.json)</label>
+          <button type="button" class="dropdown-item" id="exportBtn" role="menuitem">Esporta backup</button>
+          <label class="dropdown-item" for="importInput" role="menuitem">Importa backup</label>
+          <button type="button" class="dropdown-item" id="exportPdfBtn" role="menuitem">Esporta in PDF</button>
           <button type="button" class="dropdown-item danger" id="resetBtn" role="menuitem">Ripristina originali</button>
         </div>
       </div>
@@ -1210,6 +1232,32 @@
       };
       reader.readAsText(file);
       e.target.value = "";
+    });
+
+    document.getElementById("exportPdfBtn").addEventListener("click", () => {
+      setDropdownOpen(false);
+      const wasList = document.documentElement.classList.contains("view-list");
+      const prevGroup = selectedGroup;
+      const prevQuery = activeQuery;
+
+      selectedGroup = "";
+      activeQuery = "";
+      refreshGroups();
+      document.documentElement.classList.add("view-list");
+      render();
+
+      const restore = () => {
+        selectedGroup = prevGroup;
+        activeQuery = prevQuery;
+        refreshGroups();
+        document.documentElement.classList.toggle("view-list", wasList);
+        render();
+        window.removeEventListener("afterprint", restore);
+      };
+
+      window.addEventListener("afterprint", restore);
+      window.print();
+      setTimeout(restore, 1500);
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
