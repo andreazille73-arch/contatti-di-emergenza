@@ -43,7 +43,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 48px;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
 
     header {
@@ -84,7 +84,6 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
     }
 
     input[type="search"], select, .field input, .field textarea {
@@ -108,25 +107,21 @@
       border-color: var(--primary);
     }
 
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
     button, .btn {
       appearance: none;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 0.84rem;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     button:hover, .btn:hover {
@@ -297,6 +292,84 @@
       padding: 40px 16px;
     }
 
+    /* Barra fissa in basso con menu a tendina */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .bottom-bar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dropdown {
+      position: relative;
+      flex: 1;
+      max-width: 280px;
+    }
+
+    .dropdown-toggle {
+      width: 100%;
+      justify-content: space-between;
+      padding: 10px 14px;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 8px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      padding: 6px;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dropdown.open .dropdown-menu {
+      display: flex;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      justify-content: flex-start;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .dropdown-item:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .dropdown-item.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .bottom-add {
+      padding: 10px 16px;
+      white-space: nowrap;
+    }
+
     /* Modale modifica */
     dialog {
       border: 1px solid var(--border);
@@ -372,7 +445,6 @@
           <h1>Contatti di Emergenza – Pordenone Comina</h1>
           <span class="subtitle">Aggiornato PDF: 06/10/2025 · Modificabile in locale</span>
         </div>
-        <button type="button" class="btn-primary" id="addBtn">+ Nuovo contatto</button>
       </div>
 
       <div class="controls">
@@ -380,13 +452,6 @@
         <select id="groupSelect">
           <option value="">Tutti i gruppi</option>
         </select>
-      </div>
-
-      <div class="toolbar">
-        <button type="button" id="exportBtn">Esporta backup (.json)</button>
-        <label class="btn" for="importInput">Importa backup (.json)</label>
-        <input type="file" id="importInput" accept="application/json" hidden />
-        <button type="button" id="resetBtn">Ripristina originali</button>
       </div>
     </div>
   </header>
@@ -411,6 +476,24 @@
 
     <section class="grid" id="list"></section>
   </main>
+
+  <nav class="bottom-bar" aria-label="Azioni rapide">
+    <div class="bottom-bar-inner">
+      <div class="dropdown" id="ioDropdown">
+        <button type="button" class="dropdown-toggle" id="ioToggleBtn" aria-expanded="false" aria-controls="ioMenu">
+          <span>Esporta / Importa</span>
+          <span aria-hidden="true">▴</span>
+        </button>
+        <div class="dropdown-menu" id="ioMenu" role="menu">
+          <button type="button" class="dropdown-item" id="exportBtn" role="menuitem">Esporta backup (.json)</button>
+          <label class="dropdown-item" for="importInput" role="menuitem">Importa backup (.json)</label>
+          <button type="button" class="dropdown-item danger" id="resetBtn" role="menuitem">Ripristina originali</button>
+        </div>
+      </div>
+      <input type="file" id="importInput" accept="application/json" hidden />
+      <button type="button" class="btn-primary bottom-add" id="addBtn">+ Nuovo contatto</button>
+    </div>
+  </nav>
 
   <dialog id="editDialog">
     <form id="editForm" method="dialog">
@@ -601,6 +684,9 @@
     const statsEl = document.getElementById("stats");
     const savedBadge = document.getElementById("savedBadge");
 
+    const ioDropdown = document.getElementById("ioDropdown");
+    const ioToggleBtn = document.getElementById("ioToggleBtn");
+
     const editDialog = document.getElementById("editDialog");
     const editForm = document.getElementById("editForm");
     const modalTitle = document.getElementById("modalTitle");
@@ -614,6 +700,20 @@
     const fEmail = document.getElementById("fEmail");
     const fFamiglia = document.getElementById("fFamiglia");
     const fEmergenza = document.getElementById("fEmergenza");
+
+    function setDropdownOpen(open) {
+      ioDropdown.classList.toggle("open", open);
+      ioToggleBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    ioToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setDropdownOpen(!ioDropdown.classList.contains("open"));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!ioDropdown.contains(e.target)) setDropdownOpen(false);
+    });
 
     function loadContatti() {
       try {
@@ -657,6 +757,7 @@
     }
 
     function openEdit(index) {
+      setDropdownOpen(false);
       editingIndex = index;
       if (index === null) {
         modalTitle.textContent = "Nuovo contatto";
@@ -752,7 +853,6 @@
       }).join("");
     }
 
-    // Eventi UI
     document.getElementById("addBtn").addEventListener("click", () => openEdit(null));
     document.getElementById("closeModalBtn").addEventListener("click", () => editDialog.close());
     document.getElementById("cancelBtn").addEventListener("click", () => editDialog.close());
@@ -788,6 +888,7 @@
     });
 
     document.getElementById("exportBtn").addEventListener("click", () => {
+      setDropdownOpen(false);
       const blob = new Blob([JSON.stringify(contatti, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -798,6 +899,7 @@
     });
 
     document.getElementById("importInput").addEventListener("change", (e) => {
+      setDropdownOpen(false);
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -816,6 +918,7 @@
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
+      setDropdownOpen(false);
       if (confirm("Vuoi annullare tutte le modifiche locali e ripristinare l'elenco originale del PDF?")) {
         localStorage.removeItem(STORAGE_KEY);
         contatti = JSON.parse(JSON.stringify(DEFAULT_CONTATTI));
