@@ -149,6 +149,41 @@
       margin-top: 3px;
     }
 
+    .ref-inline {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px 16px;
+    }
+
+    .ref-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      font-weight: 750;
+      margin-bottom: 2px;
+    }
+
+    .ref-name {
+      font-weight: 750;
+      font-size: 0.95rem;
+    }
+
+    .ref-links {
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .ref-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
     .search-wrap {
       position: relative;
       display: flex;
@@ -199,63 +234,35 @@
       display: grid;
     }
 
-    .section-heading {
+    .group-select-wrap {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .section-title {
-      font-size: 0.82rem;
+    .group-select-label {
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
       font-weight: 750;
     }
 
-    .groups-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 10px;
-    }
-
-    .group-card {
-      background: var(--card);
+    select.group-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
       border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      text-align: center;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s ease, transform 0.12s ease;
-    }
-
-    .group-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-
-    .group-card.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .group-name {
-      font-weight: 750;
-      font-size: 0.98rem;
+      background: var(--bg);
       color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 650;
+      outline: none;
+      cursor: pointer;
     }
 
-    .group-count {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
+    select.group-select:focus {
+      border-color: var(--accent);
     }
 
     .chips {
@@ -284,42 +291,6 @@
       background: var(--text);
       color: var(--card);
       border-color: var(--text);
-    }
-
-    .ref-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px 18px;
-    }
-
-    .ref-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-
-    .ref-name {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .ref-links {
-      font-size: 0.88rem;
-      margin-top: 2px;
-    }
-
-    .ref-links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
     }
 
     /* Vista Elenco */
@@ -669,7 +640,23 @@
         <div class="app-icon" aria-hidden="true">+</div>
         <div>
           <h1 class="home-title">Contatti di emergenza</h1>
-          <p class="home-subtitle">Pordenone Comina · PDF 06/10/2025</p>
+          <p class="home-subtitle">Pordenone Comina</p>
+        </div>
+      </div>
+
+      <div class="ref-inline">
+        <div>
+          <div class="ref-label">Sorvegliante di circoscrizione</div>
+          <div class="ref-name">Antonio Risolvi</div>
+          <div class="ref-links"><a href="tel:3928334481">Cel 3928334481</a></div>
+        </div>
+        <div>
+          <div class="ref-label">Coordinatore corpo anziani (CCA)</div>
+          <div class="ref-name">Andrea De Lucca</div>
+          <div class="ref-links">
+            <a href="tel:3803830821">Cel 3803830821</a> ·
+            <a href="mailto:deluccandrea@gmail.com">deluccandrea@gmail.com</a>
+          </div>
         </div>
       </div>
 
@@ -679,30 +666,14 @@
         <button type="button" class="clear-search sync-clear" aria-label="Svuota ricerca">✕</button>
       </div>
 
+      <div class="group-select-wrap">
+        <label class="group-select-label" for="groupSelect">Gruppo</label>
+        <select class="group-select" id="groupSelect">
+          <option value="">Tutti i gruppi</option>
+        </select>
+      </div>
+
       <button type="button" class="btn-primary" id="openAllBtn">Apri elenco completo</button>
-    </section>
-
-    <section>
-      <div class="section-heading">
-        <h2 class="section-title">Seleziona un gruppo</h2>
-      </div>
-      <div class="groups-grid" id="groupsGrid"></div>
-    </section>
-
-    <section class="ref-card">
-      <div>
-        <div class="ref-label">Sorvegliante di circoscrizione</div>
-        <div class="ref-name">Antonio Risolvi</div>
-        <div class="ref-links"><a href="tel:3928334481">Cel 3928334481</a></div>
-      </div>
-      <div>
-        <div class="ref-label">Coordinatore corpo anziani (CCA)</div>
-        <div class="ref-name">Andrea De Lucca</div>
-        <div class="ref-links">
-          <a href="tel:3803830821">Cel 3803830821</a> ·
-          <a href="mailto:deluccandrea@gmail.com">deluccandrea@gmail.com</a>
-        </div>
-      </div>
     </section>
   </main>
 
@@ -910,7 +881,7 @@
     const searchInputs = [...document.querySelectorAll(".sync-search")];
     const clearBtns = [...document.querySelectorAll(".sync-clear")];
     const chipContainers = [...document.querySelectorAll(".sync-chips")];
-    const groupsGrid = document.getElementById("groupsGrid");
+    const groupSelect = document.getElementById("groupSelect");
     const listTitle = document.getElementById("listTitle");
     const gruppiList = document.getElementById("gruppiList");
     const listEl = document.getElementById("list");
@@ -992,26 +963,11 @@
       const groups = [...counts.keys()].sort();
       if (selectedGroup && !groups.includes(selectedGroup)) selectedGroup = "";
 
-      groupsGrid.innerHTML = [
-        `<button type="button" class="group-card ${selectedGroup === "" ? "active" : ""}" data-group="">
-          <span class="group-name">Tutti i gruppi</span>
-          <span class="group-count">${contatti.length} contatti</span>
-        </button>`,
-        ...groups.map(g => `
-          <button type="button" class="group-card ${selectedGroup === g ? "active" : ""}" data-group="${escapeHtml(g)}">
-            <span class="group-name">${escapeHtml(g)}</span>
-            <span class="group-count">${counts.get(g)} contatti</span>
-          </button>
-        `)
+      groupSelect.innerHTML = [
+        `<option value="">Tutti i gruppi (${contatti.length})</option>`,
+        ...groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)} (${counts.get(g)})</option>`)
       ].join("");
-
-      groupsGrid.querySelectorAll(".group-card").forEach(btn => {
-        btn.addEventListener("click", () => {
-          selectedGroup = btn.dataset.group || "";
-          refreshGroups();
-          showView("list");
-        });
-      });
+      groupSelect.value = selectedGroup;
 
       const chipsHtml = [
         `<button type="button" class="chip ${selectedGroup === "" ? "active" : ""}" data-group="">Tutti</button>`,
@@ -1032,6 +988,12 @@
       gruppiList.innerHTML = groups.map(g => `<option value="${escapeHtml(g)}"></option>`).join("");
       listTitle.textContent = selectedGroup ? `Gruppo ${selectedGroup}` : "Elenco contatti";
     }
+
+    groupSelect.addEventListener("change", () => {
+      selectedGroup = groupSelect.value || "";
+      refreshGroups();
+      showView("list");
+    });
 
     function openEdit(index) {
       setDropdownOpen(false);
@@ -1196,7 +1158,7 @@
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       setDropdownOpen(false);
-      if (confirm("Vuoi ripristinare l'elenco originale del PDF?")) {
+      if (confirm("Vuoi ripristinare l'elenco originale?")) {
         localStorage.removeItem(STORAGE_KEY);
         contatti = JSON.parse(JSON.stringify(DEFAULT_CONTATTI));
         selectedGroup = "";
