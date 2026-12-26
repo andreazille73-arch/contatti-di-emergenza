@@ -46,6 +46,17 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html:not(.view-list),
+    html:not(.view-list) body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       background:
@@ -58,12 +69,15 @@
       padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
-    /* Blocca lo scroll verticale sulla Home */
-    body:not(.view-list) {
-      height: 100dvh;
-      overflow: hidden;
-      overscroll-behavior: none;
-      padding-bottom: 0;
+    html:not(.view-list) .home-view,
+    html:not(.view-list) .bottom-bar {
+      touch-action: manipulation;
+    }
+
+    html:not(.view-list) input,
+    html:not(.view-list) select,
+    html:not(.view-list) button {
+      touch-action: manipulation;
     }
 
     .container {
@@ -84,7 +98,7 @@
       display: none;
     }
 
-    body.view-list .top-bar {
+    html.view-list .top-bar {
       display: block;
     }
 
@@ -103,15 +117,15 @@
 
     /* Pagina Home bloccata */
     .home-view {
-      height: calc(100dvh - 68px - env(safe-area-inset-bottom));
-      padding: calc(16px + env(safe-area-inset-top)) 16px 12px;
+      height: 100%;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       justify-content: center;
       overflow: hidden;
     }
 
-    body.view-list .home-view {
+    html.view-list .home-view {
       display: none;
     }
 
@@ -202,7 +216,7 @@
       border: 1.5px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.98rem;
+      font-size: 16px; /* evita zoom/jump automatico su iOS */
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -260,7 +274,7 @@
       border: 1.5px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.96rem;
+      font-size: 16px;
       font-weight: 650;
       outline: none;
       cursor: pointer;
@@ -304,7 +318,7 @@
       display: none;
     }
 
-    body.view-list .list-view {
+    html.view-list .list-view {
       display: block;
     }
 
@@ -595,7 +609,7 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.94rem;
+      font-size: 16px;
       font-family: inherit;
     }
 
@@ -912,9 +926,24 @@
     const fFamiglia = document.getElementById("fFamiglia");
     const fEmergenza = document.getElementById("fEmergenza");
 
+    function lockHomeScroll() {
+      if (!document.documentElement.classList.contains("view-list")) {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
+    }
+
+    window.addEventListener("scroll", lockHomeScroll, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("scroll", lockHomeScroll, { passive: true });
+    }
+
     function showView(view) {
-      document.body.classList.toggle("view-list", view === "list");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.documentElement.classList.toggle("view-list", view === "list");
+      window.scrollTo({ top: 0, behavior: "auto" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
       if (view === "list") render();
     }
 
@@ -1088,6 +1117,10 @@
     searchInputs.forEach(inp => {
       inp.addEventListener("input", () => {
         syncSearchValues(inp.value);
+        lockHomeScroll();
+      });
+      inp.addEventListener("focus", () => {
+        setTimeout(lockHomeScroll, 50);
       });
     });
 
@@ -1095,7 +1128,7 @@
       btn.addEventListener("click", () => {
         syncSearchValues("");
         activeQuery = "";
-        if (document.body.classList.contains("view-list")) render();
+        if (document.documentElement.classList.contains("view-list")) render();
       });
     });
 
