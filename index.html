@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contatti di Emergenza – Pordenone Comina</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #60a5fa;
+        --primary-soft: #1e3a8a33;
+        --danger: #f87171;
+        --danger-soft: #7f1d1d33;
+        --border: #334155;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="search"], select {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="search"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    main {
+      padding: 16px;
+    }
+
+    .ref-banner {
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 16px;
+    }
+
+    .ref-banner a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .stats {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .name {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .row {
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card a {
+      color: var(--primary);
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    .card a:hover {
+      text-decoration: underline;
+    }
+
+    .phones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .phone-btn {
+      display: inline-block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .emergency-box {
+      background: var(--danger-soft);
+      border-left: 3px solid var(--danger);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.84rem;
+    }
+
+    .emergency-box .label {
+      color: var(--danger);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="title-row">
+        <h1>Contatti di Emergenza – Pordenone Comina</h1>
+        <span class="subtitle">Aggiornato: 06/10/2025</span>
+      </div>
+      <div class="controls">
+        <input type="search" id="searchInput" placeholder="Cerca nome, via, città, telefono o emergenza..." />
+        <select id="groupSelect">
+          <option value="">Tutti i gruppi</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="ref-banner">
+      <div>
+        <strong>Sorvegliante di Circoscrizione:</strong> Antonio Risolvi<br />
+        Cel: <a href="tel:3928334481">3928334481</a>
+      </div>
+      <div>
+        <strong>CCA:</strong> Andrea De Lucca<br />
+        Cel: <a href="tel:3803830821">3803830821</a> ·
+        <a href="mailto:deluccandrea@gmail.com">deluccandrea@gmail.com</a>
+      </div>
+    </section>
+
+    <div class="stats" id="stats"></div>
+    <section class="grid" id="list"></section>
+  </main>
+
+  <script>
+    const CONTATTI = [
+      // Gruppo Andrea De Lucca
+      { gruppo: "Andrea De Lucca", nome: "Elfio Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3394804942", email: "", famiglia: "Babuin, Laura (3293555275); Babuin, Valeria (3387852839)", emergenza: "(contatto) Eddi Altan - 3270706050" },
+      { gruppo: "Andrea De Lucca", nome: "Laura Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3293555275", email: "", famiglia: "Babuin, Valeria (3387852839); Babuin, Elfio (3394804942)", emergenza: "(contatto) Eddi Altan - 3270706050" },
+      { gruppo: "Andrea De Lucca", nome: "Valeria Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3387852839", email: "", famiglia: "Babuin, Laura (3293555275); Babuin, Elfio (3394804942)", emergenza: "(contatto) Eddi Altan - 3270706050" },
+      { gruppo: "Andrea De Lucca", nome: "Angelina Battista", indirizzo: "Via Isonzo, 4/a - Cordenons", tel: "", cel: "3382331267", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Michele Bernard", indirizzo: "Via Dei Gelsi, 1 - Valvasone Arzene", tel: "", cel: "3455343973", email: "michiber@hotmail.it", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Daniele Bressan", indirizzo: "Via Maestra Vecchia, 11/G - Pordenone", tel: "", cel: "3494036125", email: "daniele@bressan.info", famiglia: "Bressan, Valeria (3490646325)", emergenza: "(sorella) Clara Rossi - 3473232932" },
+      { gruppo: "Andrea De Lucca", nome: "Valeria Bressan", indirizzo: "Via Maestra Vecchia, 11/G - Pordenone", tel: "", cel: "3490646325", email: "valeria.trevisan75@gmail.com", famiglia: "Bressan, Daniele (3494036125)", emergenza: "(cognata) Clara Rossi - 3473232932" },
+      { gruppo: "Andrea De Lucca", nome: "Marina Dal Bianco", indirizzo: "Via A. Volta, 4/4 - Cordenons", tel: "", cel: "3403005293", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Andrea De Lucca", indirizzo: "Via Marco Polo 2 - Pordenone", tel: "", cel: "3803830821", email: "deluccandrea@gmail.com", famiglia: "De Lucca, Annalisa (3899530496)", emergenza: "(cognata) Ivonne Ghilardi - 3454689402" },
+      { gruppo: "Andrea De Lucca", nome: "Annalisa De Lucca", indirizzo: "Via Marco Polo 2 - Pordenone", tel: "", cel: "3899530496", email: "ghilardi.annalisa0303@gmail.com", famiglia: "De Lucca, Andrea (3803830821)", emergenza: "(sorella) Ivonne Ghilardi - 3454689402" },
+      { gruppo: "Andrea De Lucca", nome: "Ada Pasut", indirizzo: "Via Del Cristo, 60 - Cordenons", tel: "0434932333", cel: "", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Luigi Rizzo", indirizzo: "Via Del Molino, 3/5 - Cordenons", tel: "0434580990", cel: "3274699055", email: "", famiglia: "Rizzo, Anna (3274699055)", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Anna Rizzo", indirizzo: "Via Del Molino, 3/5 - Cordenons", tel: "0434580990", cel: "3274699055", email: "", famiglia: "Rizzo, Luigi (3274699055)", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Filippo Rongadi", indirizzo: "Via P. Sartor, 7/4 - Pordenone", tel: "0434540352", cel: "3484460350", email: "", famiglia: "Rongadi, Leonella (3455884436)", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Leonella Rongadi", indirizzo: "Via P. Sartor, 7/4 - Pordenone", tel: "0434540352", cel: "3455884436", email: "", famiglia: "Rongadi, Filippo (3484460350)", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Nicola Salerni", indirizzo: "Via Galileo Galilei, 35 - Cordenons", tel: "", cel: "3518899652", email: "nicola.salerni.ns@gmail.com", famiglia: "Salerni, Claudia (3490565547)", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Claudia Salerni", indirizzo: "Via Galileo Galilei, 35 - Cordenons", tel: "", cel: "3490565547", email: "claudia.ramadani@gmail.com", famiglia: "Salerni, Nicola (3518899652)", emergenza: "" },
+      { gruppo: "Andrea De Lucca", nome: "Celestino Zille", indirizzo: "Via G. Ferraris, 12 - Pordenone", tel: "", cel: "3890933311", email: "", famiglia: "", emergenza: "" },
+
+      // Gruppo Andrea Zille
+      { gruppo: "Andrea Zille", nome: "Gianni Bailot", indirizzo: "Via Maestra, 122/4 - Cordenons", tel: "", cel: "3441401768", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Fabio Botosso", indirizzo: "Via Nogaredo, 33 - Pordenone", tel: "", cel: "335327812", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Cristina Casagrande", indirizzo: "Via Petrarca, 5/2 - Cordenons", tel: "", cel: "3493639240", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Liliana Cola", indirizzo: "Casa per anziani San Quirino", tel: "", cel: "3475857913", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Lamberto Giuliana", indirizzo: "Via delle Streghe, 2H - Pordenone", tel: "", cel: "3792605566", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Angela Grio", indirizzo: "Via Tofane, 6 - Pordenone", tel: "", cel: "3473011539", email: "", famiglia: "", emergenza: "(sorella) Bibiana Grio - 3489991243" },
+      { gruppo: "Andrea Zille", nome: "Cosimo Mancarella", indirizzo: "Via Montereale, 39 - Pordenone", tel: "", cel: "", email: "", famiglia: "Mancarella, Elvira", emergenza: "(figlio) Simone Mancarella - 3406673923" },
+      { gruppo: "Andrea Zille", nome: "Elvira Mancarella", indirizzo: "Via Montereale, 39 - Pordenone", tel: "", cel: "", email: "", famiglia: "Mancarella, Cosimo", emergenza: "(figlio) Simone Mancarella - 3406673923" },
+      { gruppo: "Andrea Zille", nome: "Margherita Pagano", indirizzo: "Via Giotto, 3/3 - Cordenons", tel: "", cel: "3402660916", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Rosto Randrianavalona", indirizzo: "Via Beorchia, 9 - San Quirino", tel: "", cel: "3533936159", email: "", famiglia: "Randrianavalona, Sylvie (3450878377); Lucas Ryan", emergenza: "Centro Raccolta Parco Brolo" },
+      { gruppo: "Andrea Zille", nome: "Sylvie Randrianavalona", indirizzo: "Via Beorchia, 9 - San Quirino", tel: "", cel: "3450878377", email: "", famiglia: "Randrianavalona, Lucas Ryan; Rosto (3533936159)", emergenza: "Centro Raccolta Parco Brolo" },
+      { gruppo: "Andrea Zille", nome: "Lucas Ryan Randrianavalona", indirizzo: "Via Beorchia, 9 - San Quirino", tel: "", cel: "", email: "", famiglia: "Randrianavalona, Sylvie (3450878377); Rosto (3533936159)", emergenza: "Vedi Rosto e Sylvie" },
+      { gruppo: "Andrea Zille", nome: "Rosarita Sartor", indirizzo: "Via Borgo Casoni, 20/C - Pordenone", tel: "", cel: "3285667899", email: "", famiglia: "", emergenza: "(figlia) 3938296446 / 3357504237" },
+      { gruppo: "Andrea Zille", nome: "Sergio Tolomio", indirizzo: "Via Delle Streghe, 2 - Pordenone", tel: "043444393", cel: "3890940348", email: "sergiorg1944@gmail.com", famiglia: "Tolomio, Fernanda (3291588511)", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Fernanda Tolomio", indirizzo: "Via Delle Streghe, 2 - Pordenone", tel: "043444393", cel: "3291588511", email: "", famiglia: "Tolomio, Sergio (3890940348)", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Marie Pauline Vixamar", indirizzo: "Via Caboto, 6 - Pordenone", tel: "", cel: "3280338316", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Andrea Zille", nome: "Andrea Zille", indirizzo: "Via G. Ferraris, 10/a - Pordenone", tel: "0434036321", cel: "3286551860", email: "andreazille73@gmail.com", famiglia: "Zille, Alessandra (3474752888)", emergenza: "(cognato) Simone Mancarella - 3406673923" },
+      { gruppo: "Andrea Zille", nome: "Alessandra Zille", indirizzo: "Via G. Ferraris, 10/a - Pordenone", tel: "0434036321", cel: "3474752888", email: "alezille@gmail.com", famiglia: "Zille, Andrea (3286551860)", emergenza: "(fratello) Simone Mancarella - 3406673923" },
+
+      // Gruppo Cosimo Fiorillo
+      { gruppo: "Cosimo Fiorillo", nome: "Cosimo Fiorillo", indirizzo: "Via Nazario Sauro, 3/4 - Caneva", tel: "", cel: "3487400378", email: "fiorillo.cosimo@icloud.com", famiglia: "Fiorillo, Giovanna (3478258721)", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Giovanna Fiorillo", indirizzo: "Via Nazario Sauro, 3/4 - Caneva", tel: "", cel: "3478258721", email: "", famiglia: "Fiorillo, Cosimo (3487400378)", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Jeremie Kibula", indirizzo: "Via Delle Grazie, 5/b - Pordenone", tel: "", cel: "3347562850", email: "", famiglia: "Kibula, Niclette (3806846024)", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Niclette Kibula", indirizzo: "Via Delle Grazie, 5/b - Pordenone", tel: "", cel: "3806846024", email: "", famiglia: "Kibula, Jeremie (3347562850)", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Monique Mangila", indirizzo: "Via Della Boschetta, 6A/2 - Pordenone", tel: "", cel: "3389338947", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Mattia Marchesini", indirizzo: "Via Ovoledo, 72 - Castions di Zoppola", tel: "", cel: "3202316283", email: "mattiamm@msn.com", famiglia: "Marchesini, Federica (3292011986)", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Federica Marchesini", indirizzo: "Via Ovoledo, 72 - Castions di Zoppola", tel: "", cel: "3292011986", email: "federica.trolli@gmail.com", famiglia: "Marchesini, Mattia (3202316283)", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Karyne Nadalin", indirizzo: "Via Monte Lussari, 8 - Cordenons", tel: "", cel: "3934042150", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Ismac Nguama", indirizzo: "Via Stradelle, 3 - Pordenone", tel: "", cel: "3450508014", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Jean Osolongo", indirizzo: "Via Stradelle, 3 - Pordenone", tel: "", cel: "3282115282", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Gabriella Pillon", indirizzo: "Via Cesare Battisti, 58 - Porcia", tel: "", cel: "3381671949", email: "pillon.gabriella@gmail.com", famiglia: "", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Mirella Pillon", indirizzo: "Via Celolini, 18 - Porcia", tel: "", cel: "3387336745", email: "mirellapillon29@gmail.com", famiglia: "", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Silvana Tommasel", indirizzo: "Via Rive Anzano, 6/A - Cappella Maggiore", tel: "", cel: "3332132330", email: "bortolinisilvana@gmail.com", famiglia: "", emergenza: "(marito) Annibale Tommasel 3393244852 - (fratello) Gilberto 3342573616" },
+      { gruppo: "Cosimo Fiorillo", nome: "Andy Tona", indirizzo: "Via Stradelle, 3 - Pordenone", tel: "", cel: "3332736511", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Cosimo Fiorillo", nome: "Clodette Truant", indirizzo: "Via Pont de le Cassie, 11 - Pordenone", tel: "", cel: "3403353302", email: "", famiglia: "", emergenza: "" },
+
+      // Gruppo Guido Lot
+      { gruppo: "Guido Lot", nome: "Teresa Basso", indirizzo: "Vial Rotto, 7 - Pordenone", tel: "", cel: "3311258524", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Arcangela Di Bellonia", indirizzo: "Via Nannavecchia 18/5 - Cordenons", tel: "", cel: "3489350285", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Luigi Di Bellonia", indirizzo: "Via G. Rampogna 18/5 - Cordenons", tel: "", cel: "3397711862", email: "", famiglia: "Di Bellonia, Maria (3336384310)", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Maria Di Bellonia", indirizzo: "Via G. Rampogna 18/5 - Cordenons", tel: "", cel: "3336384310", email: "", famiglia: "Di Bellonia, Luigi (3397711862)", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Eleonora Franci", indirizzo: "Via Dei Gelsi, 25 - Azzano Decimo", tel: "", cel: "3890216648", email: "eleonorafranci948@gmail.com", famiglia: "", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Ornella Gottardi", indirizzo: "", tel: "", cel: "3331450217", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Guido Lot", indirizzo: "Via Vial di Lares, 46 - Cordenons", tel: "", cel: "3926407956", email: "guido.giusi@gmail.com", famiglia: "Lot, Giusi (3471948867)", emergenza: "(cognato) Angelo Miccichè 03621820272 - 3925839465" },
+      { gruppo: "Guido Lot", nome: "Giusi Lot", indirizzo: "Via Vial di Lares, 46 - Cordenons", tel: "", cel: "3471948867", email: "giusilot@gmail.com", famiglia: "Lot, Guido (3926407956)", emergenza: "(fratello) Angelo Miccichè 03621820272 - 3925839465" },
+      { gruppo: "Guido Lot", nome: "Alfio Nicotra", indirizzo: "Via Sclavons, 210 - Cordenons", tel: "043441387", cel: "3281720365", email: "", famiglia: "Nicotra, Liliana (3457749457)", emergenza: "(figlio) Raffaele Nicotra - 3498951064" },
+      { gruppo: "Guido Lot", nome: "Liliana Nicotra", indirizzo: "Via Sclavons, 210 - Cordenons", tel: "043441387", cel: "3457749457", email: "", famiglia: "Nicotra, Alfio (3281720365)", emergenza: "(figlio) Raffaele Nicotra - 3498951064" },
+      { gruppo: "Guido Lot", nome: "Fabio Pez", indirizzo: "Via Monte Raut, 1/12 - Cordenons", tel: "", cel: "3425875245", email: "ilpezfabio@gmail.com", famiglia: "", emergenza: "(contatto) Via Ferraris 12 - presso Zille" },
+      { gruppo: "Guido Lot", nome: "Woahngy Rakotoarison", indirizzo: "Via Beorchia, 2 - San Quirino", tel: "", cel: "3450878377", email: "", famiglia: "", emergenza: "(zio) Eli Raharison - 3510184031" },
+      { gruppo: "Guido Lot", nome: "Miriam Serafini", indirizzo: "Via Verdi, 32 - San Quirino", tel: "043491582", cel: "3492891979", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Anna Maria Verde", indirizzo: "Via Maestra, 240 - Cordenons", tel: "", cel: "3383318304", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Sandro Zanolin", indirizzo: "Via San Quirino, 56 - Pordenone", tel: "0434362604", cel: "3489634448", email: "", famiglia: "Zanolin, Anita (3461027992)", emergenza: "(fratello) Zanolin Remo - 0434958108" },
+      { gruppo: "Guido Lot", nome: "Anita Zanolin", indirizzo: "Via San Quirino, 56 - Pordenone", tel: "0434362604", cel: "3461027992", email: "", famiglia: "Zanolin, Sandro (3489634448)", emergenza: "(cognato) Zanolin Remo - 0434958108" },
+      { gruppo: "Guido Lot", nome: "Stefano Zille", indirizzo: "Via G. Ferraris, 10/a - Pordenone", tel: "0434030569", cel: "3885861648", email: "stefano.zille@gmail.com", famiglia: "Zille, Erika (3491331832)", emergenza: "" },
+      { gruppo: "Guido Lot", nome: "Erika Zille", indirizzo: "Via G. Ferraris, 10/a - Pordenone", tel: "0434030569", cel: "3491331832", email: "erika.zille@gmail.com", famiglia: "Zille, Stefano (3885861648)", emergenza: "" },
+
+      // Gruppo Loris Portolan
+      { gruppo: "Loris Portolan", nome: "Mirella Anoussi Made", indirizzo: "Via Santa Eurosia, 39/D - San Quirino", tel: "", cel: "3511181203", email: "anoussimademirella@gmail.com", famiglia: "", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Lidia Bressan", indirizzo: "Via Petrarca, 5 - Cordenons", tel: "", cel: "3772067280", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Michela Capasso", indirizzo: "Via Della Colonna, 1 - Pordenone", tel: "", cel: "3496537707", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Giusy Curci", indirizzo: "Via Monte Rest, 18 - Pordenone", tel: "", cel: "3484327777", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Silvana De Anna", indirizzo: "Via Riosa, 7 - Cordenons", tel: "", cel: "3408769079", email: "silvana.bin1957@gmail.com", famiglia: "", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Anna Del Negro", indirizzo: "Via Castelfranco Veneto 24/a - Pordenone", tel: "", cel: "3471216154", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Franco Galeotti", indirizzo: "Via E. Edison 7/2 - San Quirino", tel: "043491151", cel: "3381643235", email: "", famiglia: "Galeotti, Ida (3385054134)", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Ida Galeotti", indirizzo: "Via E. Edison 7/2 - San Quirino", tel: "043491151", cel: "3385054134", email: "", famiglia: "Galeotti, Franco (3381643235)", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Domenico Matarrese", indirizzo: "Via Stradelle, 149/6 - Cordenons", tel: "0434536457", cel: "3474837082", email: "domenicojw2022@gmail.com", famiglia: "Matarrese, Rosa (3477115388)", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Rosa Matarrese", indirizzo: "Via Stradelle, 149/6 - Cordenons", tel: "0434536457", cel: "3477115388", email: "", famiglia: "Matarrese, Domenico (3474837082)", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Emanuela Nocera", indirizzo: "Via Monte Canin, 9 - Pordenone", tel: "043441363", cel: "3475003397", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Marco Noviello", indirizzo: "Via Somalia, 10 - Pordenone", tel: "", cel: "3207589964", email: "", famiglia: "", emergenza: "(contatto) Loris Portolan - 3487348641" },
+      { gruppo: "Loris Portolan", nome: "Angela Piccolo", indirizzo: "Via Somalia, 10 - Pordenone", tel: "", cel: "3203277736", email: "", famiglia: "", emergenza: "(contatto) Loris Portolan - 3487348641" },
+      { gruppo: "Loris Portolan", nome: "Gianna Pitton", indirizzo: "Via Stradelle, 215 - Cordenons", tel: "0434532264", cel: "3291551330", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Umberto Pontalti", indirizzo: "Via Polcenigo, 12/B - Pordenone", tel: "", cel: "3481156276", email: "pontalti.umberto@gmail.com", famiglia: "Pontalti, Augusta (3497756778)", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Augusta Pontalti", indirizzo: "Via Polcenigo, 12/B - Pordenone", tel: "", cel: "3497756778", email: "", famiglia: "Pontalti, Umberto (3481156276)", emergenza: "" },
+      { gruppo: "Loris Portolan", nome: "Loris Portolan", indirizzo: "Via Stradelle, 40/a - Pordenone", tel: "", cel: "3487348641", email: "portolan.loris@gmail.com", famiglia: "Portolan, Eddi (3483645674)", emergenza: "(cognato) Fausto Buoro - 3406761329" },
+      { gruppo: "Loris Portolan", nome: "Eddi Portolan", indirizzo: "Via Stradelle, 40/a - Pordenone", tel: "", cel: "3483645674", email: "", famiglia: "Portolan, Loris (3487348641)", emergenza: "(fratello) Fausto Buoro - 3406761329" },
+      { gruppo: "Loris Portolan", nome: "Ebe Rizzo", indirizzo: "Via Mantica Princivalle, 32 - Pordenone", tel: "", cel: "3483860822", email: "ebeannarizzo@gmail.com", famiglia: "", emergenza: "(zio) Rocco Rizzo - 0041616020702" },
+      { gruppo: "Loris Portolan", nome: "Marco Topputo", indirizzo: "Via Monte Rest, 18 - Pordenone", tel: "", cel: "3297561244", email: "", famiglia: "", emergenza: "" },
+
+      // Gruppo Stefano Scian
+      { gruppo: "Stefano Scian", nome: "Ilenia Barca", indirizzo: "Via Timavo, 22 - Pordenone", tel: "", cel: "3884890618", email: "", famiglia: "", emergenza: "(zio) Francesco Musone - 3277789769" },
+      { gruppo: "Stefano Scian", nome: "Pasqualina Barca", indirizzo: "Via Timavo, 22 - Pordenone", tel: "", cel: "3714354812", email: "", famiglia: "", emergenza: "(zio) Francesco Musone - 3277789769" },
+      { gruppo: "Stefano Scian", nome: "Adriana Canton", indirizzo: "Via Interna, 38 int. 14 - Pordenone", tel: "", cel: "3498619013", email: "", famiglia: "", emergenza: "(contatto) Franca Moras - 3392627383" },
+      { gruppo: "Stefano Scian", nome: "Renata Cateni", indirizzo: "Via San Quirino, 70 - Pordenone", tel: "0434552677", cel: "3395994725", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Stefano Scian", nome: "Simona Conforto", indirizzo: "Via Dante Alighieri, 31/7 - Cordenons", tel: "", cel: "3314326894", email: "simona.conforto@gmail.com", famiglia: "", emergenza: "" },
+      { gruppo: "Stefano Scian", nome: "Franca Martin", indirizzo: "Via Stelvio, 7 - Pordenone", tel: "043443772", cel: "", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Stefano Scian", nome: "Anna Minetti", indirizzo: "Via Dante Alighieri, 31/7 - Cordenons", tel: "", cel: "3395757407", email: "dnadnr@gmail.com", famiglia: "", emergenza: "(fratello) Pellegrino Minetti - 3496946862" },
+      { gruppo: "Stefano Scian", nome: "Antonio Noviello", indirizzo: "Via Monte Nero 18, int. 13 - Pordenone", tel: "", cel: "3925538806", email: "", famiglia: "", emergenza: "(sorella) Carmela Noviello - 3478957732" },
+      { gruppo: "Stefano Scian", nome: "Davide Noviello", indirizzo: "Via Vallenoncello, 20/A - Pordenone", tel: "", cel: "3920295277", email: "davide1998n@gmail.com", famiglia: "", emergenza: "" },
+      { gruppo: "Stefano Scian", nome: "Ottavio Nucaro", indirizzo: "Via Del Tramit, 20 - Cordenons", tel: "04341831043", cel: "3408019217", email: "", famiglia: "Nucaro, Rosetta (3400570273)", emergenza: "" },
+      { gruppo: "Stefano Scian", nome: "Rosetta Nucaro", indirizzo: "Via Del Tramit, 20 - Cordenons", tel: "04341831043", cel: "3400570273", email: "", famiglia: "Nucaro, Ottavio (3408019217)", emergenza: "" },
+      { gruppo: "Stefano Scian", nome: "Loredana Puppi", indirizzo: "Via Eurosia, 37 - San Quirino", tel: "043491252", cel: "3406124762", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Stefano Scian", nome: "Anna Sabatini", indirizzo: "Via Monte Pelmo, 4 int. 12 - Pordenone", tel: "", cel: "3772996922", email: "", famiglia: "", emergenza: "(figlia) Elisa Sabatini - 0818735735" },
+      { gruppo: "Stefano Scian", nome: "Stefano Scian", indirizzo: "Via Sant'Agnese, 9/B - Porcia", tel: "", cel: "3203314703", email: "scian.stefano@gmail.com", famiglia: "Scian, Noemi (3475228312)", emergenza: "(contatto) Angelo Miccichè - 03621820272 - 3925839465" },
+      { gruppo: "Stefano Scian", nome: "Noemi Scian", indirizzo: "Via Sant'Agnese, 9/B - Porcia", tel: "", cel: "3475228312", email: "lotnoemi@gmail.com", famiglia: "Scian, Stefano (3203314703)", emergenza: "(zio) Angelo Miccichè - 03621820272 - 3925839465" },
+      { gruppo: "Stefano Scian", nome: "Antonino Sidoti", indirizzo: "Via Vial di Romans, 76 - Cordenons", tel: "", cel: "3290352513", email: "", famiglia: "Sidoti, Salvina (3711207116)", emergenza: "(figlia) Antonella Curcio - 33340600175" },
+      { gruppo: "Stefano Scian", nome: "Salvina Sidoti", indirizzo: "Via Vial di Romans, 76 - Cordenons", tel: "", cel: "3711207116", email: "", famiglia: "Sidoti, Antonino (3290352513)", emergenza: "(figlia) Antonella Curcio - 33340600175" },
+      { gruppo: "Stefano Scian", nome: "Flavia Vendruscolo", indirizzo: "Via S.Quirino, 70 - Pordenone", tel: "", cel: "3775481576", email: "", famiglia: "", emergenza: "" },
+      { gruppo: "Stefano Scian", nome: "Francesco Zanini", indirizzo: "Via M.Pelmo, 6 - Pordenone", tel: "", cel: "3335283866", email: "france.mail.fz@gmail.com", famiglia: "Zanini, Natascia (3713685654)", emergenza: "(suocera) Trevisan Fiorella - 3281888541" },
+      { gruppo: "Stefano Scian", nome: "Natascia Zanini", indirizzo: "Via M.Pelmo, 6 - Pordenone", tel: "", cel: "3713685654", email: "natyeteo@gmail.com", famiglia: "Zanini, Francesco (3335283866)", emergenza: "(mamma) Trevisan Fiorella - 3281888541" }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const groupSelect = document.getElementById("groupSelect");
+    const listEl = document.getElementById("list");
+    const statsEl = document.getElementById("stats");
+
+    // Popola filtro gruppi
+    [...new Set(CONTATTI.map(c => c.gruppo))].forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = "Gruppo " + g;
+      groupSelect.appendChild(opt);
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const g = groupSelect.value;
+
+      const filtered = CONTATTI.filter(c => {
+        if (g && c.gruppo !== g) return false;
+        if (!q) return true;
+        return [c.nome, c.gruppo, c.indirizzo, c.tel, c.cel, c.email, c.famiglia, c.emergenza]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      });
+
+      statsEl.textContent = `${filtered.length} contatti trovati su ${CONTATTI.length}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty">Nessun contatto corrisponde alla ricerca.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const mapsUrl = c.indirizzo
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.indirizzo)}`
+          : "";
+
+        return `
+          <article class="card">
+            <div class="card-header">
+              <div class="name">${escapeHtml(c.nome)}</div>
+              <span class="badge">${escapeHtml(c.gruppo)}</span>
+            </div>
+
+            ${c.indirizzo ? `
+              <div class="row">
+                <span class="label">Indirizzo</span>
+                <a href="${mapsUrl}" target="_blank" rel="noopener">${escapeHtml(c.indirizzo)}</a>
+              </div>` : ""}
+
+            ${(c.cel || c.tel) ? `
+              <div class="row">
+                <span class="label">Telefono</span>
+                <div class="phones">
+                  ${c.cel ? `<a class="phone-btn" href="tel:${c.cel}">Cel ${escapeHtml(c.cel)}</a>` : ""}
+                  ${c.tel ? `<a class="phone-btn" href="tel:${c.tel}">Tel ${escapeHtml(c.tel)}</a>` : ""}
+                </div>
+              </div>` : ""}
+
+            ${c.email ? `
+              <div class="row">
+                <span class="label">Email</span>
+                <a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a>
+              </div>` : ""}
+
+            ${c.famiglia ? `
+              <div class="row">
+                <span class="label">Famiglia</span>
+                <span>${escapeHtml(c.famiglia)}</span>
+              </div>` : ""}
+
+            ${c.emergenza ? `
+              <div class="emergency-box">
+                <div class="label">Contatto di emergenza</div>
+                <div>${escapeHtml(c.emergenza)}</div>
+              </div>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", render);
+    groupSelect.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
