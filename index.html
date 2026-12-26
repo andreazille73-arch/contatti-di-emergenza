@@ -6,8 +6,6 @@
   <meta name="theme-color" content="#c81e1e" />
   <link rel="manifest" href="./manifest.json" />
   <title>Contatti di emergenza – Pordenone Comina</title>
-    <meta name="theme-color" content="#c81e1e" />
-  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #eef2f7;
@@ -228,10 +226,11 @@
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px;
-      text-align: left;
+      text-align: center;
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 4px;
       box-shadow: var(--shadow-sm);
       transition: border-color 0.15s ease, transform 0.12s ease;
@@ -291,11 +290,11 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px 16px;
+      padding: 16px;
       box-shadow: var(--shadow-sm);
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px 18px;
+      gap: 14px 18px;
     }
 
     .ref-label {
@@ -309,11 +308,11 @@
 
     .ref-name {
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
     }
 
     .ref-links {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       margin-top: 2px;
     }
 
@@ -1217,11 +1216,5 @@
     refreshGroups();
     render();
   </script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-    </script>
 </body>
 </html>
