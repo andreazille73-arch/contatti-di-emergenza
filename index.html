@@ -2,58 +2,72 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contatti di Emergenza – Pordenone Comina</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Contatti di emergenza – Pordenone Comina</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #eef2f7;
+      --surface: rgba(255, 255, 255, 0.92);
       --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --primary: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --danger: #b91c1c;
-      --danger-soft: #fef2f2;
+      --text: #0f172a;
+      --muted: #5b6b82;
+      --primary: #c81e1e;
+      --primary-dark: #991b1b;
+      --primary-soft: #fee2e2;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
       --success: #15803d;
-      --border: #e2e8f0;
-      --radius: 12px;
-      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --border: #dce3ec;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.10);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --text: #f1f5f9;
+        --bg: #090d16;
+        --surface: rgba(17, 24, 39, 0.9);
+        --card: #111827;
+        --text: #f8fafc;
         --muted: #94a3b8;
-        --primary: #60a5fa;
-        --primary-soft: #1e3a8a33;
-        --danger: #f87171;
-        --danger-soft: #7f1d1d33;
+        --primary: #f87171;
+        --primary-dark: #ef4444;
+        --primary-soft: rgba(239, 68, 68, 0.16);
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.18);
         --success: #4ade80;
-        --border: #334155;
-        --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        --border: #243044;
+        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.5);
       }
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, var(--primary-soft), transparent 42%),
+        radial-gradient(circle at 12% 18%, var(--accent-soft), transparent 36%),
+        var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+    /* Home Header */
+    .home-header {
       position: sticky;
       top: 0;
-      z-index: 10;
-      box-shadow: var(--shadow);
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
     }
 
     .container {
@@ -61,109 +75,167 @@
       margin: 0 auto;
     }
 
-    .title-row {
+    .brand-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
-    h1 {
-      font-size: 1.18rem;
-      font-weight: 700;
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
     }
 
-    .subtitle {
+    .app-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+      flex-shrink: 0;
+    }
+
+    .home-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .home-subtitle {
       font-size: 0.78rem;
       color: var(--muted);
+      margin-top: 2px;
     }
 
-    .controls {
+    /* Casella Cerca */
+    .search-wrap {
+      position: relative;
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      align-items: center;
     }
 
-    input[type="search"], select, .field input, .field textarea {
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--muted);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    input[type="search"] {
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.94rem;
-      font-family: inherit;
-      outline: none;
-    }
-
-    .controls input[type="search"], .controls select {
-      flex: 1;
-      min-width: 170px;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-    }
-
-    button, .btn {
-      appearance: none;
-      border: 1px solid var(--border);
+      padding: 12px 40px 12px 40px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.98rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="search"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: var(--bg);
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-size: 0.85rem;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
+      display: none;
+      place-items: center;
     }
 
-    button:hover, .btn:hover {
-      border-color: var(--primary);
+    .clear-search.visible {
+      display: grid;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    /* Pillole gruppi */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0 2px;
+      scrollbar-width: none;
     }
 
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: var(--danger);
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .btn-sm {
-      padding: 4px 9px;
-      font-size: 0.76rem;
-      border-radius: 7px;
+    .chip.active {
+      background: var(--text);
+      color: var(--card);
+      border-color: var(--text);
     }
 
     main {
       padding: 16px;
     }
 
-    .ref-banner {
-      background: var(--primary-soft);
+    /* Riferimenti rapidi */
+    .ref-card {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
       margin-bottom: 14px;
-      font-size: 0.88rem;
+      box-shadow: var(--shadow-sm);
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px 16px;
+      gap: 12px 18px;
     }
 
-    .ref-banner a {
+    .ref-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .ref-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .ref-links {
+      font-size: 0.86rem;
+      margin-top: 2px;
+    }
+
+    .ref-links a {
+      color: var(--accent);
       text-decoration: none;
       font-weight: 600;
     }
@@ -171,20 +243,20 @@
     .stats {
       font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .saved-badge {
       color: var(--success);
-      font-weight: 600;
-      font-size: 0.78rem;
+      font-weight: 700;
     }
 
+    /* Cards contatti */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -194,24 +266,35 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: var(--shadow);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      gap: 10px;
     }
 
     .name {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.72rem;
       font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
     }
 
     .header-actions {
@@ -221,39 +304,25 @@
       gap: 6px;
     }
 
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      white-space: nowrap;
-    }
-
     .row {
       font-size: 0.88rem;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .card a {
-      color: var(--primary);
+      color: var(--accent);
       text-decoration: none;
       word-break: break-word;
-    }
-
-    .card a:hover {
-      text-decoration: underline;
     }
 
     .phones {
@@ -263,46 +332,86 @@
     }
 
     .phone-btn {
-      display: inline-block;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
     }
 
     .emergency-box {
-      background: var(--danger-soft);
-      border-left: 3px solid var(--danger);
-      border-radius: 6px;
-      padding: 6px 8px;
+      background: var(--primary-soft);
+      border-left: 3.5px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
       font-size: 0.84rem;
     }
 
     .emergency-box .label {
-      color: var(--danger);
+      color: var(--primary);
+    }
+
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(185, 28, 28, 0.28);
+    }
+
+    .btn-danger {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
     }
 
     .empty {
       grid-column: 1 / -1;
       text-align: center;
       color: var(--muted);
-      padding: 40px 16px;
+      padding: 44px 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
     }
 
-    /* Barra fissa in basso con menu a tendina */
+    /* Barra fissa in basso */
     .bottom-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 25;
-      background: var(--card);
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: var(--surface);
       border-top: 1px solid var(--border);
       padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
+      box-shadow: var(--shadow-md);
     }
 
     .bottom-bar-inner {
@@ -317,13 +426,14 @@
     .dropdown {
       position: relative;
       flex: 1;
-      max-width: 280px;
+      max-width: 260px;
     }
 
     .dropdown-toggle {
       width: 100%;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
     }
 
     .dropdown-menu {
@@ -334,11 +444,11 @@
       bottom: calc(100% + 8px);
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
       padding: 6px;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .dropdown.open .dropdown-menu {
@@ -351,41 +461,42 @@
       border: none;
       background: transparent;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.9rem;
     }
 
     .dropdown-item:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .dropdown-item.danger:hover {
       background: var(--primary-soft);
       color: var(--primary);
     }
 
-    .dropdown-item.danger:hover {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
     .bottom-add {
-      padding: 10px 16px;
+      padding: 11px 16px;
+      border-radius: 12px;
       white-space: nowrap;
     }
 
     /* Modale modifica */
     dialog {
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-lg);
       background: var(--card);
       color: var(--text);
       padding: 0;
       width: min(94vw, 500px);
-      max-height: 90vh;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      max-height: 90dvh;
+      box-shadow: var(--shadow-md);
       margin: auto;
     }
 
     dialog::backdrop {
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(2px);
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(3px);
     }
 
     .modal-head {
@@ -396,23 +507,30 @@
       align-items: center;
     }
 
-    .modal-head h2 {
-      font-size: 1.05rem;
-    }
-
     .modal-body {
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       overflow-y: auto;
-      max-height: 65vh;
+      max-height: 65dvh;
     }
 
     .field {
       display: flex;
       flex-direction: column;
       gap: 4px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
     }
 
     .field-row {
@@ -438,34 +556,42 @@
   </style>
 </head>
 <body>
-  <header>
+  <header class="home-header">
     <div class="container">
-      <div class="title-row">
-        <div>
-          <h1>Contatti di Emergenza – Pordenone Comina</h1>
-          <span class="subtitle">Aggiornato PDF: 06/10/2025 · Modificabile in locale</span>
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="app-icon" aria-hidden="true">+</div>
+          <div>
+            <h1 class="home-title">Contatti di emergenza</h1>
+            <p class="home-subtitle">Pordenone Comina · PDF 06/10/2025</p>
+          </div>
         </div>
       </div>
 
-      <div class="controls">
-        <input type="search" id="searchInput" placeholder="Cerca nome, via, città, telefono o emergenza..." />
-        <select id="groupSelect">
-          <option value="">Tutti i gruppi</option>
-        </select>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="searchInput" placeholder="Cerca nome, via, città, telefono..." aria-label="Cerca contatti" />
+        <button type="button" class="clear-search" id="clearSearchBtn" aria-label="Svuota ricerca">✕</button>
       </div>
+
+      <div class="chips" id="groupChips" role="tablist" aria-label="Filtra per gruppo"></div>
     </div>
   </header>
 
   <main class="container">
-    <section class="ref-banner">
+    <section class="ref-card">
       <div>
-        <strong>Sorvegliante di Circoscrizione:</strong> Antonio Risolvi<br />
-        Cel: <a href="tel:3928334481">3928334481</a>
+        <div class="ref-label">Sorvegliante di circoscrizione</div>
+        <div class="ref-name">Antonio Risolvi</div>
+        <div class="ref-links"><a href="tel:3928334481">Cel 3928334481</a></div>
       </div>
       <div>
-        <strong>CCA:</strong> Andrea De Lucca<br />
-        Cel: <a href="tel:3803830821">3803830821</a> ·
-        <a href="mailto:deluccandrea@gmail.com">deluccandrea@gmail.com</a>
+        <div class="ref-label">Coordinatore corpo anziani (CCA)</div>
+        <div class="ref-name">Andrea De Lucca</div>
+        <div class="ref-links">
+          <a href="tel:3803830821">Cel 3803830821</a> ·
+          <a href="mailto:deluccandrea@gmail.com">deluccandrea@gmail.com</a>
+        </div>
       </div>
     </section>
 
@@ -552,7 +678,6 @@
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
 
     const DEFAULT_CONTATTI = [
-      // Gruppo Andrea De Lucca
       { gruppo: "Andrea De Lucca", nome: "Elfio Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3394804942", email: "", famiglia: "Babuin, Laura (3293555275); Babuin, Valeria (3387852839)", emergenza: "(contatto) Eddi Altan - 3270706050" },
       { gruppo: "Andrea De Lucca", nome: "Laura Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3293555275", email: "", famiglia: "Babuin, Valeria (3387852839); Babuin, Elfio (3394804942)", emergenza: "(contatto) Eddi Altan - 3270706050" },
       { gruppo: "Andrea De Lucca", nome: "Valeria Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3387852839", email: "", famiglia: "Babuin, Laura (3293555275); Babuin, Elfio (3394804942)", emergenza: "(contatto) Eddi Altan - 3270706050" },
@@ -572,7 +697,6 @@
       { gruppo: "Andrea De Lucca", nome: "Claudia Salerni", indirizzo: "Via Galileo Galilei, 35 - Cordenons", tel: "", cel: "3490565547", email: "claudia.ramadani@gmail.com", famiglia: "Salerni, Nicola (3518899652)", emergenza: "" },
       { gruppo: "Andrea De Lucca", nome: "Celestino Zille", indirizzo: "Via G. Ferraris, 12 - Pordenone", tel: "", cel: "3890933311", email: "", famiglia: "", emergenza: "" },
 
-      // Gruppo Andrea Zille
       { gruppo: "Andrea Zille", nome: "Gianni Bailot", indirizzo: "Via Maestra, 122/4 - Cordenons", tel: "", cel: "3441401768", email: "", famiglia: "", emergenza: "" },
       { gruppo: "Andrea Zille", nome: "Fabio Botosso", indirizzo: "Via Nogaredo, 33 - Pordenone", tel: "", cel: "335327812", email: "", famiglia: "", emergenza: "" },
       { gruppo: "Andrea Zille", nome: "Cristina Casagrande", indirizzo: "Via Petrarca, 5/2 - Cordenons", tel: "", cel: "3493639240", email: "", famiglia: "", emergenza: "" },
@@ -592,7 +716,6 @@
       { gruppo: "Andrea Zille", nome: "Andrea Zille", indirizzo: "Via G. Ferraris, 10/a - Pordenone", tel: "0434036321", cel: "3286551860", email: "andreazille73@gmail.com", famiglia: "Zille, Alessandra (3474752888)", emergenza: "(cognato) Simone Mancarella - 3406673923" },
       { gruppo: "Andrea Zille", nome: "Alessandra Zille", indirizzo: "Via G. Ferraris, 10/a - Pordenone", tel: "0434036321", cel: "3474752888", email: "alezille@gmail.com", famiglia: "Zille, Andrea (3286551860)", emergenza: "(fratello) Simone Mancarella - 3406673923" },
 
-      // Gruppo Cosimo Fiorillo
       { gruppo: "Cosimo Fiorillo", nome: "Cosimo Fiorillo", indirizzo: "Via Nazario Sauro, 3/4 - Caneva", tel: "", cel: "3487400378", email: "fiorillo.cosimo@icloud.com", famiglia: "Fiorillo, Giovanna (3478258721)", emergenza: "" },
       { gruppo: "Cosimo Fiorillo", nome: "Giovanna Fiorillo", indirizzo: "Via Nazario Sauro, 3/4 - Caneva", tel: "", cel: "3478258721", email: "", famiglia: "Fiorillo, Cosimo (3487400378)", emergenza: "" },
       { gruppo: "Cosimo Fiorillo", nome: "Jeremie Kibula", indirizzo: "Via Delle Grazie, 5/b - Pordenone", tel: "", cel: "3347562850", email: "", famiglia: "Kibula, Niclette (3806846024)", emergenza: "" },
@@ -609,7 +732,6 @@
       { gruppo: "Cosimo Fiorillo", nome: "Andy Tona", indirizzo: "Via Stradelle, 3 - Pordenone", tel: "", cel: "3332736511", email: "", famiglia: "", emergenza: "" },
       { gruppo: "Cosimo Fiorillo", nome: "Clodette Truant", indirizzo: "Via Pont de le Cassie, 11 - Pordenone", tel: "", cel: "3403353302", email: "", famiglia: "", emergenza: "" },
 
-      // Gruppo Guido Lot
       { gruppo: "Guido Lot", nome: "Teresa Basso", indirizzo: "Vial Rotto, 7 - Pordenone", tel: "", cel: "3311258524", email: "", famiglia: "", emergenza: "" },
       { gruppo: "Guido Lot", nome: "Arcangela Di Bellonia", indirizzo: "Via Nannavecchia 18/5 - Cordenons", tel: "", cel: "3489350285", email: "", famiglia: "", emergenza: "" },
       { gruppo: "Guido Lot", nome: "Luigi Di Bellonia", indirizzo: "Via G. Rampogna 18/5 - Cordenons", tel: "", cel: "3397711862", email: "", famiglia: "Di Bellonia, Maria (3336384310)", emergenza: "" },
@@ -629,7 +751,6 @@
       { gruppo: "Guido Lot", nome: "Stefano Zille", indirizzo: "Via G. Ferraris, 10/a - Pordenone", tel: "0434030569", cel: "3885861648", email: "stefano.zille@gmail.com", famiglia: "Zille, Erika (3491331832)", emergenza: "" },
       { gruppo: "Guido Lot", nome: "Erika Zille", indirizzo: "Via G. Ferraris, 10/a - Pordenone", tel: "0434030569", cel: "3491331832", email: "erika.zille@gmail.com", famiglia: "Zille, Stefano (3885861648)", emergenza: "" },
 
-      // Gruppo Loris Portolan
       { gruppo: "Loris Portolan", nome: "Mirella Anoussi Made", indirizzo: "Via Santa Eurosia, 39/D - San Quirino", tel: "", cel: "3511181203", email: "anoussimademirella@gmail.com", famiglia: "", emergenza: "" },
       { gruppo: "Loris Portolan", nome: "Lidia Bressan", indirizzo: "Via Petrarca, 5 - Cordenons", tel: "", cel: "3772067280", email: "", famiglia: "", emergenza: "" },
       { gruppo: "Loris Portolan", nome: "Michela Capasso", indirizzo: "Via Della Colonna, 1 - Pordenone", tel: "", cel: "3496537707", email: "", famiglia: "", emergenza: "" },
@@ -651,7 +772,6 @@
       { gruppo: "Loris Portolan", nome: "Ebe Rizzo", indirizzo: "Via Mantica Princivalle, 32 - Pordenone", tel: "", cel: "3483860822", email: "ebeannarizzo@gmail.com", famiglia: "", emergenza: "(zio) Rocco Rizzo - 0041616020702" },
       { gruppo: "Loris Portolan", nome: "Marco Topputo", indirizzo: "Via Monte Rest, 18 - Pordenone", tel: "", cel: "3297561244", email: "", famiglia: "", emergenza: "" },
 
-      // Gruppo Stefano Scian
       { gruppo: "Stefano Scian", nome: "Ilenia Barca", indirizzo: "Via Timavo, 22 - Pordenone", tel: "", cel: "3884890618", email: "", famiglia: "", emergenza: "(zio) Francesco Musone - 3277789769" },
       { gruppo: "Stefano Scian", nome: "Pasqualina Barca", indirizzo: "Via Timavo, 22 - Pordenone", tel: "", cel: "3714354812", email: "", famiglia: "", emergenza: "(zio) Francesco Musone - 3277789769" },
       { gruppo: "Stefano Scian", nome: "Adriana Canton", indirizzo: "Via Interna, 38 int. 14 - Pordenone", tel: "", cel: "3498619013", email: "", famiglia: "", emergenza: "(contatto) Franca Moras - 3392627383" },
@@ -675,10 +795,12 @@
     ];
 
     let contatti = loadContatti();
+    let selectedGroup = "";
     let editingIndex = null;
 
     const searchInput = document.getElementById("searchInput");
-    const groupSelect = document.getElementById("groupSelect");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const groupChips = document.getElementById("groupChips");
     const gruppiList = document.getElementById("gruppiList");
     const listEl = document.getElementById("list");
     const statsEl = document.getElementById("stats");
@@ -726,7 +848,7 @@
       return JSON.parse(JSON.stringify(DEFAULT_CONTATTI));
     }
 
-    function saveContatti(msg = "Modifiche salvate in locale") {
+    function saveContatti(msg = "Salvato in locale") {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(contatti));
       savedBadge.textContent = msg;
       setTimeout(() => {
@@ -737,13 +859,21 @@
     }
 
     function refreshGroups() {
-      const current = groupSelect.value;
       const groups = [...new Set(contatti.map(c => c.gruppo).filter(Boolean))].sort();
+      if (selectedGroup && !groups.includes(selectedGroup)) selectedGroup = "";
 
-      groupSelect.innerHTML = `<option value="">Tutti i gruppi</option>` +
-        groups.map(g => `<option value="${escapeHtml(g)}">Gruppo ${escapeHtml(g)}</option>`).join("");
+      groupChips.innerHTML = [
+        `<button type="button" class="chip ${selectedGroup === "" ? "active" : ""}" data-group="">Tutti</button>`,
+        ...groups.map(g => `<button type="button" class="chip ${selectedGroup === g ? "active" : ""}" data-group="${escapeHtml(g)}">${escapeHtml(g)}</button>`)
+      ].join("");
 
-      if (groups.includes(current)) groupSelect.value = current;
+      groupChips.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedGroup = btn.dataset.group || "";
+          refreshGroups();
+          render();
+        });
+      });
 
       gruppiList.innerHTML = groups.map(g => `<option value="${escapeHtml(g)}"></option>`).join("");
     }
@@ -781,12 +911,12 @@
 
     function render() {
       const q = searchInput.value.trim().toLowerCase();
-      const g = groupSelect.value;
+      clearSearchBtn.classList.toggle("visible", q.length > 0);
 
       const filtered = contatti
         .map((c, idx) => ({ c, idx }))
         .filter(({ c }) => {
-          if (g && c.gruppo !== g) return false;
+          if (selectedGroup && c.gruppo !== selectedGroup) return false;
           if (!q) return true;
           return [c.nome, c.gruppo, c.indirizzo, c.tel, c.cel, c.email, c.famiglia, c.emergenza]
             .join(" ")
@@ -794,10 +924,10 @@
             .includes(q);
         });
 
-      statsEl.textContent = `${filtered.length} contatti trovati su ${contatti.length}`;
+      statsEl.textContent = `${filtered.length} contatti su ${contatti.length}`;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty">Nessun contatto corrisponde alla ricerca.</div>`;
+        listEl.innerHTML = `<div class="empty">Nessun contatto trovato.</div>`;
         return;
       }
 
@@ -845,13 +975,19 @@
 
             ${c.emergenza ? `
               <div class="emergency-box">
-                <div class="label">Contatto di emergenza</div>
+                <div class="label">Emergenza</div>
                 <div>${escapeHtml(c.emergenza)}</div>
               </div>` : ""}
           </article>
         `;
       }).join("");
     }
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      render();
+      searchInput.focus();
+    });
 
     document.getElementById("addBtn").addEventListener("click", () => openEdit(null));
     document.getElementById("closeModalBtn").addEventListener("click", () => editDialog.close());
@@ -919,18 +1055,18 @@
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       setDropdownOpen(false);
-      if (confirm("Vuoi annullare tutte le modifiche locali e ripristinare l'elenco originale del PDF?")) {
+      if (confirm("Vuoi ripristinare l'elenco originale del PDF?")) {
         localStorage.removeItem(STORAGE_KEY);
         contatti = JSON.parse(JSON.stringify(DEFAULT_CONTATTI));
+        selectedGroup = "";
         refreshGroups();
         render();
-        savedBadge.textContent = "Elenco originale ripristinato";
+        savedBadge.textContent = "Originali ripristinati";
         setTimeout(() => savedBadge.textContent = "", 3000);
       }
     });
 
     searchInput.addEventListener("input", render);
-    groupSelect.addEventListener("change", render);
 
     refreshGroups();
     render();
