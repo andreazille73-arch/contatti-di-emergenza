@@ -181,23 +181,23 @@
       font-weight: 600;
     }
 
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
     .search-wrap {
       position: relative;
       display: flex;
       align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      color: var(--muted);
-      font-size: 1rem;
-      pointer-events: none;
+      flex: 1;
     }
 
     input[type="search"] {
       width: 100%;
-      padding: 12px 40px 12px 40px;
+      padding: 12px 38px 12px 14px;
       border-radius: 14px;
       border: 1.5px solid var(--border);
       background: var(--bg);
@@ -229,6 +229,14 @@
 
     .clear-search.visible {
       display: grid;
+    }
+
+    .search-btn {
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
     }
 
     .group-select-wrap {
@@ -621,11 +629,13 @@
         <button type="button" class="btn-sm" id="backHomeBtn">← Home</button>
         <div class="top-bar-title" id="listTitle">Elenco contatti</div>
       </div>
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">🔍</span>
-        <input type="search" class="sync-search" placeholder="Cerca nome, via, città, telefono..." aria-label="Cerca contatti" />
-        <button type="button" class="clear-search sync-clear" aria-label="Svuota ricerca">✕</button>
-      </div>
+      <form class="search-form" id="listSearchForm">
+        <div class="search-wrap">
+          <input type="search" class="sync-search" id="listSearchInput" placeholder="Cerca nome, via, città, telefono..." aria-label="Cerca contatti" />
+          <button type="button" class="clear-search sync-clear" aria-label="Svuota ricerca">✕</button>
+        </div>
+        <button type="submit" class="btn-primary search-btn" aria-label="Avvia ricerca">🔍</button>
+      </form>
       <div class="chips sync-chips" role="tablist" aria-label="Filtra per gruppo"></div>
     </div>
   </header>
@@ -654,11 +664,13 @@
         </div>
       </div>
 
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">🔍</span>
-        <input type="search" class="sync-search" id="homeSearchInput" placeholder="Cerca nome, via, città, telefono..." aria-label="Cerca contatti" />
-        <button type="button" class="clear-search sync-clear" aria-label="Svuota ricerca">✕</button>
-      </div>
+      <form class="search-form" id="homeSearchForm">
+        <div class="search-wrap">
+          <input type="search" class="sync-search" id="homeSearchInput" placeholder="Cerca nome, via, città, telefono..." aria-label="Cerca contatti" />
+          <button type="button" class="clear-search sync-clear" aria-label="Svuota ricerca">✕</button>
+        </div>
+        <button type="submit" class="btn-primary search-btn" aria-label="Avvia ricerca">🔍</button>
+      </form>
 
       <div class="group-select-wrap">
         <label class="group-select-label" for="groupSelect">Gruppo</label>
@@ -870,6 +882,7 @@
 
     let contatti = loadContatti();
     let selectedGroup = "";
+    let activeQuery = "";
     let editingIndex = null;
 
     const searchInputs = [...document.querySelectorAll(".sync-search")];
@@ -1017,23 +1030,31 @@
       searchInputs.forEach(inp => {
         if (inp.value !== val) inp.value = val;
       });
-      clearBtns.forEach(btn => btn.classList.toggle("visible", val.trim().length > 0));
+      clearBtns.forEach(btn => btn.classList.toggle("visible", val.length > 0));
+    }
+
+    function runSearch(sourceInput) {
+      const q = (sourceInput?.value || "").trim();
+      syncSearchValues(q);
+      activeQuery = q.toLowerCase();
+      showView("list");
     }
 
     function render() {
-      const q = (searchInputs[0]?.value || "").trim().toLowerCase();
       const filtered = contatti
         .map((c, idx) => ({ c, idx }))
         .filter(({ c }) => {
           if (selectedGroup && c.gruppo !== selectedGroup) return false;
-          if (!q) return true;
+          if (!activeQuery) return true;
           return [c.nome, c.gruppo, c.indirizzo, c.tel, c.cel, c.email, c.famiglia, c.emergenza]
             .join(" ")
             .toLowerCase()
-            .includes(q);
+            .includes(activeQuery);
         });
 
-      statsEl.textContent = `${filtered.length} contatti su ${contatti.length}`;
+      statsEl.textContent = activeQuery
+        ? `${filtered.length} risultati per "${activeQuery}" (su ${contatti.length})`
+        : `${filtered.length} contatti su ${contatti.length}`;
 
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="empty">Nessun contatto trovato.</div>`;
@@ -1067,23 +1088,31 @@
     searchInputs.forEach(inp => {
       inp.addEventListener("input", () => {
         syncSearchValues(inp.value);
-        if (inp.value.trim().length > 0 && !document.body.classList.contains("view-list")) {
-          showView("list");
-        } else {
-          render();
-        }
       });
     });
 
     clearBtns.forEach(btn => {
       btn.addEventListener("click", () => {
         syncSearchValues("");
-        render();
+        activeQuery = "";
+        if (document.body.classList.contains("view-list")) render();
       });
+    });
+
+    document.getElementById("homeSearchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runSearch(document.getElementById("homeSearchInput"));
+    });
+
+    document.getElementById("listSearchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runSearch(document.getElementById("listSearchInput"));
     });
 
     document.getElementById("openAllBtn").addEventListener("click", () => {
       selectedGroup = "";
+      activeQuery = "";
+      syncSearchValues("");
       refreshGroups();
       showView("list");
     });
@@ -1156,6 +1185,8 @@
         localStorage.removeItem(STORAGE_KEY);
         contatti = JSON.parse(JSON.stringify(DEFAULT_CONTATTI));
         selectedGroup = "";
+        activeQuery = "";
+        syncSearchValues("");
         refreshGroups();
         render();
         savedBadge.textContent = "Originali ripristinati";
