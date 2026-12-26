@@ -58,6 +58,14 @@
       padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
+    /* Blocca lo scroll verticale sulla Home */
+    body:not(.view-list) {
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      padding-bottom: 0;
+    }
+
     .container {
       max-width: 960px;
       margin: 0 auto;
@@ -93,12 +101,14 @@
       flex: 1;
     }
 
-    /* Pagina Home */
+    /* Pagina Home bloccata */
     .home-view {
-      padding: calc(20px + env(safe-area-inset-top)) 16px 16px;
+      height: calc(100dvh - 68px - env(safe-area-inset-bottom));
+      padding: calc(16px + env(safe-area-inset-top)) 16px 12px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      justify-content: center;
+      overflow: hidden;
     }
 
     body.view-list .home-view {
@@ -116,37 +126,23 @@
       gap: 14px;
     }
 
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .app-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #dc2626, #991b1b);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1.35rem;
-      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.28);
-      flex-shrink: 0;
+    .title-block {
+      width: 100%;
+      text-align: center;
     }
 
     .home-title {
-      font-size: 1.45rem;
+      font-size: clamp(1.3rem, 4.6vw, 1.85rem);
       font-weight: 850;
       letter-spacing: -0.02em;
       line-height: 1.15;
     }
 
     .home-subtitle {
-      font-size: 0.84rem;
+      font-size: clamp(0.95rem, 3.2vw, 1.1rem);
       color: var(--muted);
-      margin-top: 3px;
+      font-weight: 600;
+      margin-top: 4px;
     }
 
     .ref-inline {
@@ -156,7 +152,8 @@
       padding: 12px 14px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px 16px;
+      gap: 12px 16px;
+      text-align: center;
     }
 
     .ref-label {
@@ -636,12 +633,9 @@
   <!-- Pagina Home -->
   <main class="container home-view" id="homeView">
     <section class="hero-card">
-      <div class="brand-left">
-        <div class="app-icon" aria-hidden="true">+</div>
-        <div>
-          <h1 class="home-title">Contatti di emergenza</h1>
-          <p class="home-subtitle">Pordenone Comina</p>
-        </div>
+      <div class="title-block">
+        <h1 class="home-title">Contatti di emergenza</h1>
+        <p class="home-subtitle">Pordenone Comina</p>
       </div>
 
       <div class="ref-inline">
