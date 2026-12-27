@@ -1,5 +1,15 @@
 [
   {
+    "nome": "Prova",
+    "gruppo": "Andrea Zille",
+    "indirizzo": "",
+    "cel": "",
+    "tel": "",
+    "email": "",
+    "famiglia": "",
+    "emergenza": ""
+  },
+  {
     "nome": "Adelaide Matcheme",
     "gruppo": "Pascal Guillot",
     "indirizzo": "Via Santa Eurosia 39/D San Quirino",
@@ -627,7 +637,7 @@
     "cel": "3926407956",
     "email": "guido.giusi@gmail.com",
     "famiglia": "Lot, Giusi (3471948867)",
-    "emergenza": "(cognato) Angelo Miccichè 03621820272 - 3925839465"
+    "emergenza": "(cognato) Angelo MiccichÃ¨ 03621820272 - 3925839465"
   },
   {
     "gruppo": "Guido Lot",
@@ -637,7 +647,7 @@
     "cel": "3471948867",
     "email": "giusilot@gmail.com",
     "famiglia": "Lot, Guido (3926407956)",
-    "emergenza": "(fratello) Angelo Miccichè 03621820272 - 3925839465"
+    "emergenza": "(fratello) Angelo MiccichÃ¨ 03621820272 - 3925839465"
   },
   {
     "nome": "Alfio Nicotra",
@@ -1067,7 +1077,7 @@
     "cel": "3203314703",
     "email": "scian.stefano@gmail.com",
     "famiglia": "Scian, Noemi (3475228312)",
-    "emergenza": "(contatto) Angelo Miccichè - 03621820272 - 3925839465"
+    "emergenza": "(contatto) Angelo MiccichÃ¨ - 03621820272 - 3925839465"
   },
   {
     "gruppo": "Stefano Scian",
@@ -1077,7 +1087,7 @@
     "cel": "3475228312",
     "email": "lotnoemi@gmail.com",
     "famiglia": "Scian, Stefano (3203314703)",
-    "emergenza": "(zio) Angelo Miccichè - 03621820272 - 3925839465"
+    "emergenza": "(zio) Angelo MiccichÃ¨ - 03621820272 - 3925839465"
   },
   {
     "nome": "Antonino Sidoti",
