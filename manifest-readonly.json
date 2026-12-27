@@ -1,8 +1,8 @@
 {
-  "name": "Contatti di emergenza – Admin",
-  "short_name": "Contatti Admin",
-  "start_url": "./index.html",
-  "scope": "./index.html",
+  "name": "Contatti di emergenza – Pordenone Comina",
+  "short_name": "Contatti PN",
+  "start_url": "./readonly.html",
+  "scope": "./readonly.html",
   "display": "standalone",
   "background_color": "#090d16",
   "theme_color": "#c81e1e",
