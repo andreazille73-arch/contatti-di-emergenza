@@ -445,7 +445,7 @@
     .dropdown-item.danger:hover { background: var(--primary-soft); color: var(--primary); }
     .bottom-add { padding: 11px 16px; border-radius: 12px; white-space: nowrap; }
 
-    /* Sola lettura (?readonly=1): attiva solo "Importa backup" */
+    /* Sola lettura permanente: attiva solo "Importa backup" */
     html.readonly-mode #addBtn,
     html.readonly-mode #exportBtn,
     html.readonly-mode #exportPdfBtn,
@@ -539,101 +539,6 @@
 
       .top-bar, .home-view, .list-view, .bottom-bar, dialog { display: none !important; }
       .print-view { display: block !important; width: 100%; }
-
-      .print-banner {
-        background: #0f172a;
-        color: #ffffff;
-        border-bottom: 3px solid #c81e1e;
-        border-radius: 6px;
-        padding: 9px 13px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 7px;
-      }
-
-      .print-title { font-size: 12.5pt; font-weight: 800; }
-      .print-subtitle { font-size: 7.8pt; color: #cbd5e1; margin-top: 1px; }
-      .print-meta { text-align: right; font-size: 7.6pt; color: #e2e8f0; white-space: nowrap; }
-      .print-meta strong { color: #fca5a5; font-size: 8.8pt; }
-
-      .print-refs {
-        display: grid;
-        grid-template-columns: 1fr 1.35fr;
-        gap: 10px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-left: 3px solid #0f172a;
-        border-radius: 4px;
-        padding: 6px 10px;
-        margin-bottom: 9px;
-        font-size: 7.5pt;
-      }
-
-      .print-refs-label {
-        font-size: 6.5pt;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #b91c1c;
-        font-weight: 700;
-      }
-
-      table.print-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-      table.print-table thead { display: table-header-group; }
-
-      table.print-table th {
-        background: #f1f5f9;
-        color: #0f172a;
-        border-top: 1px solid #94a3b8;
-        border-bottom: 1.5px solid #0f172a;
-        padding: 5px;
-        text-align: left;
-        font-size: 6.9pt;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-      }
-
-      table.print-table td {
-        border-bottom: 0.5px solid #e2e8f0;
-        padding: 4.5px 5px;
-        vertical-align: top;
-        word-wrap: break-word;
-        overflow-wrap: anywhere;
-      }
-
-      table.print-table tr.contact-row { break-inside: avoid; page-break-inside: avoid; }
-
-      table.print-table tr.alpha-row td {
-        background: #fef2f2;
-        color: #991b1b;
-        font-weight: 800;
-        font-size: 8.8pt;
-        padding: 5px 6px 3px;
-        border-top: 1.2px solid #dc2626;
-        border-bottom: 1px solid #fecaca;
-      }
-
-      .col-nome { width: 19%; }
-      .col-gruppo { width: 13%; }
-      .col-tel { width: 18%; }
-      .col-ind { width: 23%; }
-      .col-emer { width: 27%; }
-
-      .print-name { font-weight: 700; color: #0f172a; }
-
-      .print-group-pill {
-        display: inline-block;
-        color: #1d4ed8;
-        font-size: 7.5pt;
-        font-weight: 700;
-        line-height: 1.25;
-      }
-
-      .print-phone { display: block; font-weight: 600; font-size: 7.4pt; color: #0f172a; white-space: nowrap; }
-      .print-emer-sub { display: block; color: #991b1b; font-size: 7.1pt; font-weight: 600; }
-      .print-fam-sub { display: block; color: #475569; font-size: 7pt; margin-top: 1px; }
-      .print-email-sub { display: block; color: #64748b; font-size: 6.9pt; margin-top: 1px; }
     }
   </style>
 </head>
@@ -735,13 +640,13 @@
         </button>
         <div class="dropdown-menu" id="ioMenu" role="menu">
           <button type="button" class="dropdown-item" id="exportBtn" role="menuitem">Esporta backup</button>
-          <label class="dropdown-item" for="importInput" role="menuitem">Importa backup</label>
+          <button type="button" class="dropdown-item" id="importBtn" role="menuitem">Importa backup</button>
           <button type="button" class="dropdown-item" id="exportPdfBtn" role="menuitem">Esporta in PDF</button>
           <button type="button" class="dropdown-item" id="shareReadOnlyBtn" role="menuitem">Condividi (sola lettura)</button>
           <button type="button" class="dropdown-item danger" id="resetBtn" role="menuitem">Svuota elenco locale</button>
         </div>
       </div>
-      <input type="file" id="importInput" accept="application/json" hidden />
+      <input type="file" id="importInput" accept="application/json,.json" hidden />
       <button type="button" class="btn-primary bottom-add" id="addBtn">+ Nuovo contatto</button>
     </div>
   </nav>
@@ -802,14 +707,12 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-27-v3";
+    const APP_BUILD = "2026-12-27-v4";
 
-    const READ_ONLY = new URLSearchParams(window.location.search).get("readonly") === "1";
-    if (READ_ONLY) {
-      document.documentElement.classList.add("readonly-mode");
-    }
+    // Forza la sola lettura anche quando l'app è installata sulla Home dell'iPhone
+    const READ_ONLY = true;
+    document.documentElement.classList.add("readonly-mode");
 
-    // Nessun contatto salvato su GitHub: tutto vive in locale (localStorage)
     const DEFAULT_CONTATTI = [];
 
     let contatti = loadContatti();
@@ -833,6 +736,8 @@
 
     const ioDropdown = document.getElementById("ioDropdown");
     const ioToggleBtn = document.getElementById("ioToggleBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importInput = document.getElementById("importInput");
 
     const editDialog = document.getElementById("editDialog");
     const editForm = document.getElementById("editForm");
@@ -847,39 +752,6 @@
     const fEmail = document.getElementById("fEmail");
     const fFamiglia = document.getElementById("fFamiglia");
     const fEmergenza = document.getElementById("fEmergenza");
-
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        if (document.querySelector(`script[data-dynamic-src="${src}"]`)) {
-          resolve();
-          return;
-        }
-        const s = document.createElement("script");
-        s.src = src;
-        s.async = true;
-        s.dataset.dynamicSrc = src;
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error("Errore caricamento " + src));
-        document.head.appendChild(s);
-      });
-    }
-
-    async function ensurePdfLibraries() {
-      if (window.jspdf?.jsPDF && typeof window.jspdf.jsPDF.API?.autoTable === "function") {
-        return true;
-      }
-      const cdnUrls = [
-        "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
-        "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"
-      ];
-      try {
-        if (!window.jspdf?.jsPDF) await loadScript(cdnUrls[0]);
-        await loadScript(cdnUrls[1]);
-        return Boolean(window.jspdf?.jsPDF);
-      } catch {
-        return Boolean(window.jspdf?.jsPDF);
-      }
-    }
 
     function getUpdateLabel() {
       const monthText = updateMonthSelect.options[updateMonthSelect.selectedIndex]?.text || updateMonthSelect.value;
@@ -905,18 +777,6 @@
       updateMonthSelect.value = month;
       updateYearSelect.value = year;
       if (updateFixedLabel) updateFixedLabel.textContent = getUpdateLabel();
-
-      const persistUpdate = () => {
-        if (READ_ONLY) return;
-        localStorage.setItem(UPDATE_DATE_KEY, JSON.stringify({
-          month: updateMonthSelect.value,
-          year: updateYearSelect.value
-        }));
-        if (updateFixedLabel) updateFixedLabel.textContent = getUpdateLabel();
-      };
-
-      updateMonthSelect.addEventListener("change", persistUpdate);
-      updateYearSelect.addEventListener("change", persistUpdate);
     }
 
     function lockHomeScroll() {
@@ -952,6 +812,11 @@
       if (!ioDropdown.contains(e.target)) setDropdownOpen(false);
     });
 
+    importBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      importInput.click();
+    });
+
     function loadContatti() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -977,24 +842,6 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
-    }
-
-    function getGroupSurname(group) {
-      const clean = String(group || "").trim().replace(/\s+/g, " ");
-      if (!clean) return "—";
-      const parts = clean.split(" ");
-      if (parts.length === 1) return parts[0];
-
-      const particles = new Set([
-        "de", "del", "della", "delle", "dello", "dei", "degli",
-        "di", "da", "dal", "dalla", "lo", "la", "le", "van", "von"
-      ]);
-
-      let startIdx = parts.length - 1;
-      while (startIdx > 1 && particles.has(parts[startIdx - 1].toLowerCase())) {
-        startIdx--;
-      }
-      return parts.slice(startIdx).join(" ");
     }
 
     function refreshGroups() {
@@ -1038,31 +885,6 @@
       showView("list");
     });
 
-    function openEdit(index) {
-      if (READ_ONLY) return;
-      setDropdownOpen(false);
-      editingIndex = index;
-      if (index === null) {
-        modalTitle.textContent = "Nuovo contatto";
-        editForm.reset();
-        if (selectedGroup) fGruppo.value = selectedGroup;
-        deleteBtn.style.visibility = "hidden";
-      } else {
-        const c = contatti[index];
-        modalTitle.textContent = "Modifica contatto";
-        fNome.value = c.nome || "";
-        fGruppo.value = c.gruppo || "";
-        fIndirizzo.value = c.indirizzo || "";
-        fCel.value = c.cel || "";
-        fTel.value = c.tel || "";
-        fEmail.value = c.email || "";
-        fFamiglia.value = c.famiglia || "";
-        fEmergenza.value = c.emergenza || "";
-        deleteBtn.style.visibility = "visible";
-      }
-      editDialog.showModal();
-    }
-
     function syncSearchValues(val) {
       searchInputs.forEach(inp => { if (inp.value !== val) inp.value = val; });
       clearBtns.forEach(btn => btn.classList.toggle("visible", val.length > 0));
@@ -1099,7 +921,7 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(({ c, idx }) => {
+      listEl.innerHTML = filtered.map(({ c }) => {
         const mapsUrl = c.indirizzo ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.indirizzo)}` : "";
         return `
           <article class="card">
@@ -1107,7 +929,6 @@
               <div class="name">${escapeHtml(c.nome)}</div>
               <div class="header-actions">
                 <span class="badge">${escapeHtml(c.gruppo)}</span>
-                <button type="button" class="btn-sm" onclick="openEdit(${idx})">Modifica</button>
               </div>
             </div>
             ${c.indirizzo ? `<div class="row"><span class="label">Indirizzo</span><a href="${mapsUrl}" target="_blank" rel="noopener">${escapeHtml(c.indirizzo)}</a></div>` : ""}
@@ -1118,235 +939,6 @@
           </article>
         `;
       }).join("");
-    }
-
-    function getSurnameKey(fullName) {
-      const clean = String(fullName || "").trim().replace(/\s+/g, " ");
-      if (!clean) return { surname: "", given: "", letter: "#", sortText: "" };
-
-      const parts = clean.split(" ");
-      if (parts.length === 1) {
-        const key = parts[0].toLowerCase();
-        const raw = key.charAt(0).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        return { surname: parts[0], given: "", letter: /[A-Z]/.test(raw) ? raw : "#", sortText: key };
-      }
-
-      const particles = new Set([
-        "de", "del", "della", "delle", "dello", "dei", "degli",
-        "di", "da", "dal", "dalla", "lo", "la", "le", "van", "von"
-      ]);
-
-      let startIdx = parts.length - 1;
-      while (startIdx > 1 && particles.has(parts[startIdx - 1].toLowerCase())) startIdx--;
-
-      const surname = parts.slice(startIdx).join(" ");
-      const given = parts.slice(0, startIdx).join(" ");
-      const sortText = `${surname} ${given}`.toLowerCase();
-      const rawInitial = surname.charAt(0).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-      return { surname, given, letter: /[A-Z]/.test(rawInitial) ? rawInitial : "#", sortText };
-    }
-
-    function getSortedContactsForPrint() {
-      return [...contatti]
-        .map((c) => ({ c, key: getSurnameKey(c.nome) }))
-        .sort((a, b) => {
-          const bySurname = a.key.sortText.localeCompare(b.key.sortText, "it", { sensitivity: "base" });
-          if (bySurname !== 0) return bySurname;
-          return (a.c.gruppo || "").localeCompare(b.c.gruppo || "", "it", { sensitivity: "base" });
-        });
-    }
-
-    function buildPrintView() {
-      const sorted = getSortedContactsForPrint();
-      const updatedLabel = getUpdateLabel();
-
-      let currentLetter = "";
-      const rowsHtml = sorted.map(({ c, key }) => {
-        let alphaRow = "";
-        if (key.letter !== currentLetter) {
-          currentLetter = key.letter;
-          alphaRow = `<tr class="alpha-row"><td colspan="5">${escapeHtml(key.letter)}</td></tr>`;
-        }
-
-        const displayName = key.given ? `${escapeHtml(key.surname)}, ${escapeHtml(key.given)}` : escapeHtml(c.nome);
-        const groupSurname = getGroupSurname(c.gruppo);
-        const phones = [
-          c.cel ? `<span class="print-phone">Cel ${escapeHtml(c.cel)}</span>` : "",
-          c.tel ? `<span class="print-phone">Tel ${escapeHtml(c.tel)}</span>` : ""
-        ].filter(Boolean).join("");
-
-        const notes = [
-          c.emergenza ? `<span class="print-emer-sub">Emerg.: ${escapeHtml(c.emergenza)}</span>` : "",
-          c.famiglia ? `<span class="print-fam-sub">Fam.: ${escapeHtml(c.famiglia)}</span>` : ""
-        ].filter(Boolean).join("");
-
-        return `
-          ${alphaRow}
-          <tr class="contact-row">
-            <td class="col-nome">
-              <div class="print-name">${displayName}</div>
-              ${c.email ? `<span class="print-email-sub">${escapeHtml(c.email)}</span>` : ""}
-            </td>
-            <td class="col-gruppo"><span class="print-group-pill">${escapeHtml(groupSurname)}</span></td>
-            <td class="col-tel">${phones || "—"}</td>
-            <td class="col-ind">${escapeHtml(c.indirizzo || "—")}</td>
-            <td class="col-emer">${notes || "—"}</td>
-          </tr>
-        `;
-      }).join("");
-
-      printView.innerHTML = `
-        <div class="print-banner">
-          <div>
-            <div class="print-title">Contatti di emergenza · Pordenone Comina</div>
-            <div class="print-subtitle">Elenco alfabetico per cognome</div>
-          </div>
-          <div class="print-meta">
-            <div><strong>${sorted.length}</strong> contatti</div>
-            <div>Aggiornato il ${escapeHtml(updatedLabel)}</div>
-          </div>
-        </div>
-        <div class="print-refs">
-          <div>
-            <div class="print-refs-label">Sorvegliante di circoscrizione</div>
-            <div><strong>Antonio Risolvi</strong> · Cel 3928334481</div>
-          </div>
-          <div>
-            <div class="print-refs-label">Coordinatore corpo anziani (CCA)</div>
-            <div><strong>Andrea De Lucca</strong> · Cel 3803830821 · deluccandrea@gmail.com</div>
-          </div>
-        </div>
-        <table class="print-table">
-          <thead>
-            <tr>
-              <th class="col-nome">Cognome, Nome</th>
-              <th class="col-gruppo">Gruppo</th>
-              <th class="col-tel">Telefoni</th>
-              <th class="col-ind">Indirizzo</th>
-              <th class="col-emer">Emergenza / Famiglia</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      `;
-    }
-
-    function generatePdfDirect() {
-      const jsPDFCtor = window.jspdf?.jsPDF;
-      if (!jsPDFCtor) return false;
-
-      const doc = new jsPDFCtor({ orientation: "portrait", unit: "mm", format: "a4" });
-      if (typeof doc.autoTable !== "function") return false;
-
-      const sorted = getSortedContactsForPrint();
-      const updatedLabel = getUpdateLabel();
-
-      doc.setFillColor(15, 23, 42);
-      doc.rect(8, 10, 194, 16, "F");
-      doc.setFillColor(200, 30, 30);
-      doc.rect(8, 25, 194, 1.5, "F");
-
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.text("Contatti di emergenza · Pordenone Comina", 12, 17.5);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
-      doc.setTextColor(203, 213, 225);
-      doc.text("Elenco alfabetico per cognome", 12, 22.5);
-
-      doc.setTextColor(252, 165, 165);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(9.5);
-      doc.text(`${sorted.length} contatti`, 198, 17.5, { align: "right" });
-      doc.setTextColor(226, 232, 240);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.text(`Aggiornato il ${updatedLabel}`, 198, 22.5, { align: "right" });
-
-      doc.setFillColor(248, 250, 252);
-      doc.rect(8, 29, 194, 12, "F");
-      doc.setDrawColor(226, 232, 240);
-      doc.rect(8, 29, 194, 12, "S");
-      doc.setTextColor(15, 23, 42);
-      doc.setFontSize(7.8);
-      doc.text("Sorvegliante di circoscrizione: Antonio Risolvi · Cel 3928334481", 11, 34);
-      doc.text("Coordinatore corpo anziani (CCA): Andrea De Lucca · Cel 3803830821 · deluccandrea@gmail.com", 11, 39);
-
-      const body = [];
-      let currentLetter = "";
-      for (const { c, key } of sorted) {
-        if (key.letter !== currentLetter) {
-          currentLetter = key.letter;
-          body.push([{
-            content: key.letter,
-            colSpan: 5,
-            styles: {
-              fillColor: [254, 242, 242],
-              textColor: [153, 27, 27],
-              fontStyle: "bold",
-              fontSize: 9,
-              cellPadding: { top: 2.2, bottom: 1.5, left: 2.5, right: 2.5 }
-            }
-          }]);
-        }
-
-        const displayName = key.given ? `${key.surname}, ${key.given}` : c.nome;
-        const nomeCell = c.email ? `${displayName}\n${c.email}` : displayName;
-        const groupSurname = getGroupSurname(c.gruppo);
-        const phonesCell = [c.cel ? `Cel ${c.cel}` : "", c.tel ? `Tel ${c.tel}` : ""].filter(Boolean).join("\n") || "—";
-        const notesCell = [
-          c.emergenza ? `Emerg.: ${c.emergenza}` : "",
-          c.famiglia ? `Fam.: ${c.famiglia}` : ""
-        ].filter(Boolean).join("\n") || "—";
-
-        body.push([nomeCell, groupSurname, phonesCell, c.indirizzo || "—", notesCell]);
-      }
-
-      doc.autoTable({
-        startY: 44,
-        margin: { left: 8, right: 8, bottom: 14 },
-        head: [["Cognome, Nome", "Gruppo", "Telefoni", "Indirizzo", "Emergenza / Famiglia"]],
-        body,
-        styles: {
-          font: "helvetica",
-          fontSize: 7.4,
-          cellPadding: 1.8,
-          textColor: [15, 23, 42],
-          overflow: "linebreak",
-          valign: "top"
-        },
-        headStyles: {
-          fillColor: [241, 245, 249],
-          textColor: [15, 23, 42],
-          fontStyle: "bold",
-          fontSize: 7.2
-        },
-        columnStyles: {
-          0: { cellWidth: 37 },
-          1: { cellWidth: 25 },
-          2: { cellWidth: 30 },
-          3: { cellWidth: 44 },
-          4: { cellWidth: 58 }
-        },
-        didParseCell: (data) => {
-          if (data.section === "body" && data.column.index === 1) {
-            data.cell.styles.textColor = [29, 78, 216];
-            data.cell.styles.fontStyle = "bold";
-          }
-        },
-        didDrawPage: (data) => {
-          const pageCount = doc.internal.getNumberOfPages();
-          doc.setFontSize(7.5);
-          doc.setTextColor(100, 116, 139);
-          doc.text("Pordenone Comina · Rubrica emergenze (per cognome)", 8, 291);
-          doc.text(`Pag. ${data.pageNumber} / ${pageCount}`, 202, 291, { align: "right" });
-        }
-      });
-
-      doc.save("contatti-emergenza-pordenone-comina.pdf");
-      return true;
     }
 
     searchInputs.forEach(inp => {
@@ -1381,51 +973,10 @@
     });
 
     document.getElementById("backHomeBtn").addEventListener("click", () => showView("home"));
-    document.getElementById("addBtn").addEventListener("click", () => openEdit(null));
     document.getElementById("closeModalBtn").addEventListener("click", () => editDialog.close());
     document.getElementById("cancelBtn").addEventListener("click", () => editDialog.close());
 
-    editForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (READ_ONLY) return;
-      const updated = {
-        nome: fNome.value.trim(),
-        gruppo: fGruppo.value.trim(),
-        indirizzo: fIndirizzo.value.trim(),
-        cel: fCel.value.trim(),
-        tel: fTel.value.trim(),
-        email: fEmail.value.trim(),
-        famiglia: fFamiglia.value.trim(),
-        emergenza: fEmergenza.value.trim()
-      };
-      if (editingIndex === null) contatti.unshift(updated);
-      else contatti[editingIndex] = updated;
-      editDialog.close();
-      saveContatti("Contatto salvato!");
-    });
-
-    deleteBtn.addEventListener("click", () => {
-      if (READ_ONLY || editingIndex === null) return;
-      if (confirm(`Vuoi eliminare "${contatti[editingIndex].nome}"?`)) {
-        contatti.splice(editingIndex, 1);
-        editDialog.close();
-        saveContatti("Contatto eliminato!");
-      }
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      setDropdownOpen(false);
-      if (READ_ONLY) return;
-      const blob = new Blob([JSON.stringify(contatti, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "contatti-emergenza-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("importInput").addEventListener("change", (e) => {
+    importInput.addEventListener("change", (e) => {
       setDropdownOpen(false);
       const file = e.target.files[0];
       if (!file) return;
@@ -1443,72 +994,6 @@
       };
       reader.readAsText(file);
       e.target.value = "";
-    });
-
-    document.getElementById("exportPdfBtn").addEventListener("click", async () => {
-      setDropdownOpen(false);
-      if (READ_ONLY) return;
-      try {
-        await ensurePdfLibraries();
-        if (generatePdfDirect()) return;
-      } catch (err) {}
-
-      buildPrintView();
-      const cleanup = () => {
-        printView.innerHTML = "";
-        window.removeEventListener("afterprint", cleanup);
-      };
-      window.addEventListener("afterprint", cleanup);
-      try { window.print(); } catch (err) { cleanup(); }
-    });
-
-    document.getElementById("shareReadOnlyBtn").addEventListener("click", async () => {
-      setDropdownOpen(false);
-      if (READ_ONLY) return;
-      const url = new URL(window.location.href);
-      url.search = "?readonly=1";
-      url.hash = "";
-      const shareUrl = url.toString();
-
-      const shareData = {
-        title: "Contatti di emergenza – Pordenone Comina",
-        url: shareUrl
-      };
-
-      if (navigator.share) {
-        try {
-          await navigator.share(shareData);
-          return;
-        } catch (err) {
-          if (err?.name === "AbortError") return;
-        }
-      }
-
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        savedBadge.textContent = "Link sola lettura copiato!";
-        setTimeout(() => {
-          if (savedBadge.textContent === "Link sola lettura copiato!") savedBadge.textContent = "";
-        }, 3000);
-      } catch {
-        prompt("Copia questo link di sola lettura:", shareUrl);
-      }
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      setDropdownOpen(false);
-      if (READ_ONLY) return;
-      if (confirm("Vuoi svuotare l'elenco salvato in locale su questo dispositivo?")) {
-        localStorage.removeItem(STORAGE_KEY);
-        contatti = [];
-        selectedGroup = "";
-        activeQuery = "";
-        syncSearchValues("");
-        refreshGroups();
-        render();
-        savedBadge.textContent = "Elenco locale svuotato";
-        setTimeout(() => savedBadge.textContent = "", 3000);
-      }
     });
 
     if ("serviceWorker" in navigator) {
