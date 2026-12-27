@@ -1,4 +1,4 @@
-const CACHE_NAME = "emergenze-pn-v13";
+const CACHE_NAME = "emergenze-pn-v14";
 const ASSETS = [
   "./",
   "./index.html",
