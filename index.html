@@ -140,6 +140,10 @@
     .title-block {
       width: 100%;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
     .home-title {
@@ -153,7 +157,42 @@
       font-size: clamp(0.95rem, 3.2vw, 1.1rem);
       color: var(--muted);
       font-weight: 600;
-      margin-top: 4px;
+    }
+
+    .update-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .update-label {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .update-select {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .update-select:focus {
+      border-color: var(--accent);
     }
 
     .ref-inline {
@@ -870,6 +909,24 @@
       <div class="title-block">
         <h1 class="home-title">Contatti di emergenza</h1>
         <p class="home-subtitle">Pordenone Comina</p>
+        <div class="update-box" role="group" aria-label="Data di aggiornamento">
+          <label class="update-label" for="updateMonthSelect">Aggiornato il</label>
+          <select class="update-select" id="updateMonthSelect" aria-label="Mese di aggiornamento">
+            <option value="01">Gennaio</option>
+            <option value="02">Febbraio</option>
+            <option value="03">Marzo</option>
+            <option value="04">Aprile</option>
+            <option value="05">Maggio</option>
+            <option value="06">Giugno</option>
+            <option value="07">Luglio</option>
+            <option value="08">Agosto</option>
+            <option value="09">Settembre</option>
+            <option value="10">Ottobre</option>
+            <option value="11">Novembre</option>
+            <option value="12">Dicembre</option>
+          </select>
+          <select class="update-select" id="updateYearSelect" aria-label="Anno di aggiornamento"></select>
+        </div>
       </div>
 
       <div class="ref-inline">
@@ -995,6 +1052,7 @@
 
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
+    const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
 
     const DEFAULT_CONTATTI = [
       { gruppo: "Andrea De Lucca", nome: "Elfio Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3394804942", email: "", famiglia: "Babuin, Laura (3293555275); Babuin, Valeria (3387852839)", emergenza: "(contatto) Eddi Altan - 3270706050" },
@@ -1123,6 +1181,8 @@
     const printView = document.getElementById("printView");
     const statsEl = document.getElementById("stats");
     const savedBadge = document.getElementById("savedBadge");
+    const updateMonthSelect = document.getElementById("updateMonthSelect");
+    const updateYearSelect = document.getElementById("updateYearSelect");
 
     const ioDropdown = document.getElementById("ioDropdown");
     const ioToggleBtn = document.getElementById("ioToggleBtn");
@@ -1140,6 +1200,49 @@
     const fEmail = document.getElementById("fEmail");
     const fFamiglia = document.getElementById("fFamiglia");
     const fEmergenza = document.getElementById("fEmergenza");
+
+    function initUpdateSelectors() {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const years = [];
+      for (let y = currentYear + 1; y >= 2023; y--) {
+        years.push(String(y));
+      }
+      updateYearSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(UPDATE_DATE_KEY) || "null");
+      } catch (e) {}
+
+      const defaultMonth = String(now.getMonth() + 1).padStart(2, "0");
+      const defaultYear = String(currentYear);
+
+      const month = saved?.month && updateMonthSelect.querySelector(`option[value="${saved.month}"]`)
+        ? saved.month
+        : defaultMonth;
+      const year = saved?.year && updateYearSelect.querySelector(`option[value="${saved.year}"]`)
+        ? saved.year
+        : defaultYear;
+
+      updateMonthSelect.value = month;
+      updateYearSelect.value = year;
+
+      const persistUpdate = () => {
+        localStorage.setItem(UPDATE_DATE_KEY, JSON.stringify({
+          month: updateMonthSelect.value,
+          year: updateYearSelect.value
+        }));
+      };
+
+      updateMonthSelect.addEventListener("change", persistUpdate);
+      updateYearSelect.addEventListener("change", persistUpdate);
+    }
+
+    function getUpdateLabel() {
+      const monthText = updateMonthSelect.options[updateMonthSelect.selectedIndex]?.text || updateMonthSelect.value;
+      return `${monthText} ${updateYearSelect.value}`;
+    }
 
     function lockHomeScroll() {
       if (!document.documentElement.classList.contains("view-list")) {
@@ -1377,11 +1480,7 @@
           return (a.c.gruppo || "").localeCompare(b.c.gruppo || "", "it", { sensitivity: "base" });
         });
 
-      const today = new Date().toLocaleDateString("it-IT", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-      });
+      const updatedLabel = getUpdateLabel();
 
       let currentLetter = "";
       const rowsHtml = sorted.map(({ c, key }) => {
@@ -1428,7 +1527,7 @@
           </div>
           <div class="print-meta">
             <div><strong>${sorted.length}</strong> contatti</div>
-            <div>${escapeHtml(today)}</div>
+            <div>Aggiornato il ${escapeHtml(updatedLabel)}</div>
           </div>
         </div>
         <div class="print-refs">
@@ -1587,6 +1686,7 @@
       });
     }
 
+    initUpdateSelectors();
     refreshGroups();
     render();
   </script>
