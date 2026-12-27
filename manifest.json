@@ -1,1 +1,16 @@
-
+{
+  "name": "Contatti di emergenza – Admin",
+  "short_name": "Contatti Admin",
+  "start_url": "./index.html",
+  "scope": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#c81e1e",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
