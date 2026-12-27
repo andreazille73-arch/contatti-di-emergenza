@@ -631,136 +631,27 @@
       gap: 8px;
     }
 
-    /* Vista dedicata solo alla stampa / PDF */
-    .print-view {
-      display: none;
-    }
-
-    @page {
-      size: A4 portrait;
-      margin: 11mm 10mm;
-    }
-
     @media print {
       html, body {
         position: static !important;
         height: auto !important;
         overflow: visible !important;
         background: #fff !important;
-        color: #111827 !important;
+        color: #000 !important;
         padding: 0 !important;
         touch-action: auto !important;
-        font-size: 8.2pt;
-        line-height: 1.3;
       }
-
-      .top-bar, .home-view, .list-view, .bottom-bar, dialog {
+      .top-bar, .bottom-bar, .header-actions, dialog {
         display: none !important;
       }
-
-      .print-view {
+      .list-view {
         display: block !important;
-        width: 100%;
+        padding: 0 !important;
       }
-
-      .print-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        border-bottom: 2px solid #b91c1c;
-        padding-bottom: 6px;
-        margin-bottom: 8px;
-        gap: 12px;
-      }
-
-      .print-title {
-        font-size: 13.5pt;
-        font-weight: 800;
-        color: #111827;
-      }
-
-      .print-subtitle {
-        font-size: 8.5pt;
-        color: #4b5563;
-      }
-
-      .print-meta {
-        text-align: right;
-        font-size: 8pt;
-        color: #374151;
-        white-space: nowrap;
-      }
-
-      .print-refs {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        background: #f8fafc;
-        border: 1px solid #cbd5e1;
-        border-radius: 4px;
-        padding: 5px 8px;
-        margin-bottom: 8px;
-        font-size: 7.8pt;
-      }
-
-      table.print-table {
-        width: 100%;
-        border-collapse: collapse;
-        table-layout: fixed;
-      }
-
-      table.print-table thead {
-        display: table-header-group;
-      }
-
-      table.print-table th {
-        background: #fee2e2;
-        color: #7f1d1d;
-        border-top: 1px solid #991b1b;
-        border-bottom: 1.2px solid #991b1b;
-        padding: 4px 5px;
-        text-align: left;
-        font-size: 7.4pt;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-      }
-
-      table.print-table td {
-        border-bottom: 0.6px solid #cbd5e1;
-        padding: 3.5px 5px;
-        vertical-align: top;
-        word-wrap: break-word;
-        overflow-wrap: anywhere;
-      }
-
-      table.print-table tr {
+      .card {
         break-inside: avoid;
-        page-break-inside: avoid;
-      }
-
-      table.print-table tbody tr:nth-child(even) {
-        background: #f9fafb;
-      }
-
-      .col-num { width: 4%; color: #6b7280; }
-      .col-nome { width: 18%; font-weight: 700; }
-      .col-gruppo { width: 13%; color: #1e3a8a; }
-      .col-tel { width: 15%; white-space: nowrap; }
-      .col-ind { width: 22%; }
-      .col-emer { width: 28%; }
-
-      .print-emer-sub {
-        display: block;
-        color: #991b1b;
-        font-size: 7.3pt;
-        margin-top: 1px;
-      }
-
-      .print-email-sub {
-        display: block;
-        color: #4b5563;
-        font-size: 7.3pt;
-        margin-top: 1px;
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
       }
     }
   </style>
@@ -835,9 +726,6 @@
     </div>
     <div class="grid" id="list"></div>
   </section>
-
-  <!-- Vista compatta dedicata al PDF -->
-  <section class="print-view" id="printView" aria-hidden="true"></section>
 
   <!-- Barra fissa in basso -->
   <nav class="bottom-bar" aria-label="Azioni rapide">
@@ -1040,7 +928,6 @@
     const listTitle = document.getElementById("listTitle");
     const gruppiList = document.getElementById("gruppiList");
     const listEl = document.getElementById("list");
-    const printView = document.getElementById("printView");
     const statsEl = document.getElementById("stats");
     const savedBadge = document.getElementById("savedBadge");
 
@@ -1131,7 +1018,7 @@
         if (!c.gruppo) return;
         counts.set(c.gruppo, (counts.get(c.gruppo) || 0) + 1);
       });
-      const groups = [...counts.keys()].sort((a, b) => a.localeCompare(b, "it", { sensitivity: "base" }));
+      const groups = [...counts.keys()].sort();
       if (selectedGroup && !groups.includes(selectedGroup)) selectedGroup = "";
 
       groupSelect.innerHTML = [
@@ -1249,73 +1136,6 @@
       }).join("");
     }
 
-    function buildPrintView() {
-      const sorted = [...contatti].sort((a, b) => {
-        const byName = (a.nome || "").localeCompare(b.nome || "", "it", { sensitivity: "base" });
-        if (byName !== 0) return byName;
-        return (a.gruppo || "").localeCompare(b.gruppo || "", "it", { sensitivity: "base" });
-      });
-
-      const today = new Date().toLocaleDateString("it-IT", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-      });
-
-      const rowsHtml = sorted.map((c, i) => {
-        const phones = [
-          c.cel ? `Cel ${escapeHtml(c.cel)}` : "",
-          c.tel ? `Tel ${escapeHtml(c.tel)}` : ""
-        ].filter(Boolean).join("<br>");
-
-        const notes = [
-          c.emergenza ? `<span class="print-emer-sub">Emerg.: ${escapeHtml(c.emergenza)}</span>` : "",
-          c.famiglia ? `<span class="print-email-sub">Fam.: ${escapeHtml(c.famiglia)}</span>` : ""
-        ].filter(Boolean).join("");
-
-        return `
-          <tr>
-            <td class="col-num">${i + 1}</td>
-            <td class="col-nome">${escapeHtml(c.nome)}${c.email ? `<span class="print-email-sub">${escapeHtml(c.email)}</span>` : ""}</td>
-            <td class="col-gruppo">${escapeHtml(c.gruppo)}</td>
-            <td class="col-tel">${phones || "—"}</td>
-            <td class="col-ind">${escapeHtml(c.indirizzo || "—")}</td>
-            <td class="col-emer">${notes || "—"}</td>
-          </tr>
-        `;
-      }).join("");
-
-      printView.innerHTML = `
-        <div class="print-header">
-          <div>
-            <div class="print-title">Contatti di emergenza – Pordenone Comina</div>
-            <div class="print-subtitle">Elenco alfabetico completo (ordinato per nome)</div>
-          </div>
-          <div class="print-meta">
-            <div><strong>${sorted.length}</strong> contatti</div>
-            <div>Aggiornato: ${escapeHtml(today)}</div>
-          </div>
-        </div>
-        <div class="print-refs">
-          <div><strong>Sorvegliante circ.:</strong> Antonio Risolvi · 3928334481</div>
-          <div><strong>CCA:</strong> Andrea De Lucca · 3803830821 · deluccandrea@gmail.com</div>
-        </div>
-        <table class="print-table">
-          <thead>
-            <tr>
-              <th class="col-num">#</th>
-              <th class="col-nome">Nome e Cognome</th>
-              <th class="col-gruppo">Gruppo</th>
-              <th class="col-tel">Telefoni</th>
-              <th class="col-ind">Indirizzo</th>
-              <th class="col-emer">Emergenza / Famiglia</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      `;
-    }
-
     searchInputs.forEach(inp => {
       inp.addEventListener("input", () => {
         syncSearchValues(inp.value);
@@ -1416,14 +1236,28 @@
 
     document.getElementById("exportPdfBtn").addEventListener("click", () => {
       setDropdownOpen(false);
-      buildPrintView();
-      const cleanup = () => {
-        printView.innerHTML = "";
-        window.removeEventListener("afterprint", cleanup);
+      const wasList = document.documentElement.classList.contains("view-list");
+      const prevGroup = selectedGroup;
+      const prevQuery = activeQuery;
+
+      selectedGroup = "";
+      activeQuery = "";
+      refreshGroups();
+      document.documentElement.classList.add("view-list");
+      render();
+
+      const restore = () => {
+        selectedGroup = prevGroup;
+        activeQuery = prevQuery;
+        refreshGroups();
+        document.documentElement.classList.toggle("view-list", wasList);
+        render();
+        window.removeEventListener("afterprint", restore);
       };
-      window.addEventListener("afterprint", cleanup);
+
+      window.addEventListener("afterprint", restore);
       window.print();
-      setTimeout(cleanup, 1500);
+      setTimeout(restore, 1500);
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
