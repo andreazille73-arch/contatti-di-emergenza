@@ -1,6 +1,5 @@
-const CACHE_NAME = "contatti-emergenza-pn-comina-v36";
-
-const CORE_ASSETS = [
+const CACHE_NAME = "contatti-emergenza-pn-comina-v37";
+const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
@@ -11,92 +10,34 @@ const CORE_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      await Promise.allSettled(
-        CORE_ASSETS.map(async (asset) => {
-          try {
-            const resp = await fetch(asset, { cache: "no-cache" });
-            if (resp && resp.ok) await cache.put(asset, resp);
-          } catch (e) {}
-        })
-      );
-      await self.skipWaiting();
-    })()
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      );
-      await self.clients.claim();
-    })()
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("fetch", (event) => {
-  const request = event.request;
-  if (request.method !== "GET") return;
+  if (event.request.method !== "GET") return;
 
-  const url = new URL(request.url);
-  const isSameOrigin = url.origin === self.location.origin;
-
-  if (request.mode === "navigate") {
-    event.respondWith(
-      (async () => {
-        try {
-          const networkResponse = await fetch(request);
-          const cache = await caches.open(CACHE_NAME);
-          cache.put("./index.html", networkResponse.clone());
-          return networkResponse;
-        } catch (e) {
-          const cached = await caches.match("./index.html");
-          return cached || Response.error();
-        }
-      })()
-    );
-    return;
-  }
-
-  if (isSameOrigin) {
-    event.respondWith(
-      (async () => {
-        const cached = await caches.match(request);
-        const fetchPromise = fetch(request)
-          .then(async (networkResponse) => {
-            if (networkResponse && networkResponse.ok) {
-              const cache = await caches.open(CACHE_NAME);
-              cache.put(request, networkResponse.clone());
-            }
-            return networkResponse;
-          })
-          .catch(() => null);
-
-        return cached || (await fetchPromise) || Response.error();
-      })()
-    );
-    return;
-  }
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    (async () => {
-      try {
-        const networkResponse = await fetch(request);
-        if (networkResponse && networkResponse.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put(request, networkResponse.clone());
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((response) => {
+        if (response && response.ok && response.type === "basic") {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
-        return networkResponse;
-      } catch (e) {
-        const cached = await caches.match(request);
-        return cached || Response.error();
-      }
-    })()
+        return response;
+      });
+    })
   );
 });
