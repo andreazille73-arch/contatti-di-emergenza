@@ -1,4 +1,4 @@
-const CACHE_NAME = "contatti-emergenza-pn-comina-v50";
+const CACHE_NAME = "contatti-emergenza-pn-comina-v55";
 const ASSETS = [
   "./",
   "./index.html",
@@ -25,9 +25,24 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  const isHtml = event.request.mode === "navigate" || url.pathname.endsWith(".html");
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cached) => {
