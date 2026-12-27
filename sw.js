@@ -1,15 +1,12 @@
-const CACHE_NAME = "contatti-emergenza-pn-comina-v20";
+const CACHE_NAME = "contatti-emergenza-pn-comina-v21";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon-512.png"
-];
-
-const CDN_ASSETS = [
-  "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
-  "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"
+  "./icon-512.png",
+  "./jspdf.umd.min.js",
+  "./jspdf.plugin.autotable.min.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -17,21 +14,6 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       await cache.addAll(CORE_ASSETS);
-
-      // Prova a pre-cachare le librerie PDF senza bloccare l'installazione se sei offline
-      await Promise.allSettled(
-        CDN_ASSETS.map(async (url) => {
-          try {
-            const response = await fetch(url, { mode: "cors" });
-            if (response && response.ok) {
-              await cache.put(url, response);
-            }
-          } catch (e) {
-            // Ignora in caso di assenza di rete durante l'installazione
-          }
-        })
-      );
-
       await self.skipWaiting();
     })()
   );
@@ -76,7 +58,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Risorse locali (HTML, manifest, icona): cache-first con aggiornamento in background
+  // Risorse locali (HTML, manifest, icona, jsPDF, AutoTable): cache-first con aggiornamento in background
   if (isSameOrigin) {
     event.respondWith(
       (async () => {
@@ -97,7 +79,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Risorse esterne (es. jsPDF CDN): network-first con fallback in cache
+  // Eventuali altre risorse esterne: network-first con fallback in cache
   event.respondWith(
     (async () => {
       try {
