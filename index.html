@@ -686,7 +686,7 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-27-v6";
+    const APP_BUILD = "2026-12-27-v7";
     const DEFAULT_CONTATTI = [];
 
     let contatti = loadContatti();
@@ -809,6 +809,24 @@
 
     function escapeHtml(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getGroupSurname(group) {
+      const clean = String(group || "").trim().replace(/\s+/g, " ");
+      if (!clean) return "—";
+      const parts = clean.split(" ");
+      if (parts.length === 1) return parts[0];
+
+      const particles = new Set([
+        "de", "del", "della", "delle", "dello", "dei", "degli",
+        "di", "da", "dal", "dalla", "lo", "la", "le", "van", "von"
+      ]);
+
+      let startIdx = parts.length - 1;
+      while (startIdx > 1 && particles.has(parts[startIdx - 1].toLowerCase())) {
+        startIdx--;
+      }
+      return parts.slice(startIdx).join(" ");
     }
 
     function refreshGroups() {
@@ -954,7 +972,20 @@
             doc.autoTable({
               startY: 20,
               head: [["Nome", "Gruppo", "Cel", "Tel", "Indirizzo", "Emergenza"]],
-              body: contatti.map(c => [c.nome || "", c.gruppo || "", c.cel || "", c.tel || "", c.indirizzo || "", c.emergenza || ""])
+              body: contatti.map(c => [
+                c.nome || "",
+                getGroupSurname(c.gruppo),
+                c.cel || "",
+                c.tel || "",
+                c.indirizzo || "",
+                c.emergenza || ""
+              ]),
+              didParseCell: (data) => {
+                if (data.section === "body" && data.column.index === 1) {
+                  data.cell.styles.textColor = [29, 78, 216];
+                  data.cell.styles.fontStyle = "bold";
+                }
+              }
             });
             doc.save("contatti-emergenza-pordenone-comina.pdf");
             return;
