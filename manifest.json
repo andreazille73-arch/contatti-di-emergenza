@@ -1,20 +1,20 @@
 {
   "name": "Contatti di emergenza – Pordenone Comina",
-  "short_name": "Emergenze PN",
-  "start_url": "./index.html",
+  "short_name": "Emergenze Comina",
+  "description": "Rubrica contatti di emergenza per la congregazione di Pordenone Comina.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#eef2f7",
   "theme_color": "#c81e1e",
+  "lang": "it-IT",
   "icons": [
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
