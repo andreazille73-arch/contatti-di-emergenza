@@ -442,6 +442,16 @@
     .dropdown-item.danger:hover { background: var(--primary-soft); color: var(--primary); }
     .bottom-add { padding: 11px 16px; border-radius: 12px; white-space: nowrap; }
 
+    html.readonly-mode #addBtn,
+    html.readonly-mode #importInput,
+    html.readonly-mode label[for="importInput"],
+    html.readonly-mode #resetBtn,
+    html.readonly-mode #deleteBtn,
+    html.readonly-mode #shareReadOnlyBtn,
+    html.readonly-mode .card .header-actions button {
+      display: none !important;
+    }
+
     dialog {
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -716,6 +726,7 @@
           <button type="button" class="dropdown-item" id="exportBtn" role="menuitem">Esporta backup</button>
           <label class="dropdown-item" for="importInput" role="menuitem">Importa backup</label>
           <button type="button" class="dropdown-item" id="exportPdfBtn" role="menuitem">Esporta in PDF</button>
+          <button type="button" class="dropdown-item" id="shareReadOnlyBtn" role="menuitem">Condividi (sola lettura)</button>
           <button type="button" class="dropdown-item danger" id="resetBtn" role="menuitem">Ripristina originali</button>
         </div>
       </div>
@@ -780,7 +791,12 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-27-v4";
+    const APP_BUILD = "2026-12-27-v6";
+
+    const READ_ONLY = new URLSearchParams(window.location.search).get("readonly") === "1";
+    if (READ_ONLY) {
+      document.documentElement.classList.add("readonly-mode");
+    }
 
     const DEFAULT_CONTATTI = [
       { gruppo: "Andrea De Lucca", nome: "Elfio Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3394804942", email: "", famiglia: "Babuin, Laura (3293555275); Babuin, Valeria (3387852839)", emergenza: "(contatto) Eddi Altan - 3270706050" },
@@ -1042,6 +1058,7 @@
     }
 
     function saveContatti(msg = "Salvato in locale") {
+      if (READ_ONLY) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(contatti));
       savedBadge.textContent = msg;
       setTimeout(() => { if (savedBadge.textContent === msg) savedBadge.textContent = ""; }, 3000);
@@ -1117,6 +1134,7 @@
     });
 
     function openEdit(index) {
+      if (READ_ONLY) return;
       setDropdownOpen(false);
       editingIndex = index;
       if (index === null) {
@@ -1461,6 +1479,7 @@
 
     editForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (READ_ONLY) return;
       const updated = {
         nome: fNome.value.trim(),
         gruppo: fGruppo.value.trim(),
@@ -1478,7 +1497,7 @@
     });
 
     deleteBtn.addEventListener("click", () => {
-      if (editingIndex === null) return;
+      if (READ_ONLY || editingIndex === null) return;
       if (confirm(`Vuoi eliminare "${contatti[editingIndex].nome}"?`)) {
         contatti.splice(editingIndex, 1);
         editDialog.close();
@@ -1499,6 +1518,7 @@
 
     document.getElementById("importInput").addEventListener("change", (e) => {
       setDropdownOpen(false);
+      if (READ_ONLY) return;
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1532,8 +1552,42 @@
       try { window.print(); } catch (err) { cleanup(); }
     });
 
+    document.getElementById("shareReadOnlyBtn").addEventListener("click", async () => {
+      setDropdownOpen(false);
+      const url = new URL(window.location.href);
+      url.search = "?readonly=1";
+      url.hash = "";
+      const shareUrl = url.toString();
+
+      const shareData = {
+        title: "Contatti di emergenza – Pordenone Comina",
+        text: "Elenco contatti di emergenza (sola lettura)",
+        url: shareUrl
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        savedBadge.textContent = "Link sola lettura copiato!";
+        setTimeout(() => {
+          if (savedBadge.textContent === "Link sola lettura copiato!") savedBadge.textContent = "";
+        }, 3000);
+      } catch {
+        prompt("Copia questo link di sola lettura:", shareUrl);
+      }
+    });
+
     document.getElementById("resetBtn").addEventListener("click", () => {
       setDropdownOpen(false);
+      if (READ_ONLY) return;
       if (confirm("Vuoi ripristinare l'elenco originale?")) {
         localStorage.removeItem(STORAGE_KEY);
         contatti = JSON.parse(JSON.stringify(DEFAULT_CONTATTI));
