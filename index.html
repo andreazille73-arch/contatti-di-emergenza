@@ -445,6 +445,9 @@
     .dropdown-item.danger:hover { background: var(--primary-soft); color: var(--primary); }
     .bottom-add { padding: 11px 16px; border-radius: 12px; white-space: nowrap; }
 
+    /* Sola lettura (?readonly=1) */
+    html.readonly-mode .bottom-bar,
+    html.readonly-mode #ioDropdown,
     html.readonly-mode #addBtn,
     html.readonly-mode #exportBtn,
     html.readonly-mode #importInput,
@@ -456,6 +459,11 @@
     html.readonly-mode #updateYearSelect,
     html.readonly-mode .card .header-actions button {
       display: none !important;
+    }
+
+    html.readonly-mode body,
+    html.readonly-mode .home-view {
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
     }
 
     dialog {
@@ -798,7 +806,7 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-27-v7";
+    const APP_BUILD = "2026-12-27-v8";
 
     const READ_ONLY = new URLSearchParams(window.location.search).get("readonly") === "1";
     if (READ_ONLY) {
@@ -1044,6 +1052,7 @@
     }
 
     function setDropdownOpen(open) {
+      if (READ_ONLY) return;
       ioDropdown.classList.toggle("open", open);
       ioToggleBtn.setAttribute("aria-expanded", String(open));
     }
@@ -1573,7 +1582,6 @@
 
       const shareData = {
         title: "Contatti di emergenza – Pordenone Comina",
-        text: "Elenco contatti di emergenza (sola lettura)",
         url: shareUrl
       };
 
