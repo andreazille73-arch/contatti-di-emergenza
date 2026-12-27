@@ -445,13 +445,10 @@
     .dropdown-item.danger:hover { background: var(--primary-soft); color: var(--primary); }
     .bottom-add { padding: 11px 16px; border-radius: 12px; white-space: nowrap; }
 
-    /* Sola lettura (?readonly=1) */
-    html.readonly-mode .bottom-bar,
-    html.readonly-mode #ioDropdown,
+    /* Sola lettura (?readonly=1): attiva solo "Importa backup" */
     html.readonly-mode #addBtn,
     html.readonly-mode #exportBtn,
-    html.readonly-mode #importInput,
-    html.readonly-mode label[for="importInput"],
+    html.readonly-mode #exportPdfBtn,
     html.readonly-mode #resetBtn,
     html.readonly-mode #deleteBtn,
     html.readonly-mode #shareReadOnlyBtn,
@@ -461,9 +458,8 @@
       display: none !important;
     }
 
-    html.readonly-mode body,
-    html.readonly-mode .home-view {
-      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    html.readonly-mode .bottom-bar-inner {
+      justify-content: flex-start;
     }
 
     dialog {
@@ -806,14 +802,14 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-27-v2";
+    const APP_BUILD = "2026-12-27-v3";
 
     const READ_ONLY = new URLSearchParams(window.location.search).get("readonly") === "1";
     if (READ_ONLY) {
       document.documentElement.classList.add("readonly-mode");
     }
 
-    // Nessun contatto salvato su GitHub: tutto vive solo in locale (localStorage)
+    // Nessun contatto salvato su GitHub: tutto vive in locale (localStorage)
     const DEFAULT_CONTATTI = [];
 
     let contatti = loadContatti();
@@ -943,7 +939,6 @@
     }
 
     function setDropdownOpen(open) {
-      if (READ_ONLY) return;
       ioDropdown.classList.toggle("open", open);
       ioToggleBtn.setAttribute("aria-expanded", String(open));
     }
@@ -969,7 +964,6 @@
     }
 
     function saveContatti(msg = "Salvato in locale") {
-      if (READ_ONLY) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(contatti));
       savedBadge.textContent = msg;
       setTimeout(() => { if (savedBadge.textContent === msg) savedBadge.textContent = ""; }, 3000);
@@ -1099,7 +1093,7 @@
 
       if (filtered.length === 0) {
         const msg = contatti.length === 0
-          ? "Nessun contatto salvato in locale. Usa «Esporta / Importa → Importa backup» oppure «+ Nuovo contatto»."
+          ? "Nessun contatto salvato in locale. Usa «Esporta / Importa → Importa backup» per caricare il file JSON."
           : "Nessun contatto trovato.";
         listEl.innerHTML = `<div class="empty">${msg}</div>`;
         return;
@@ -1433,7 +1427,6 @@
 
     document.getElementById("importInput").addEventListener("change", (e) => {
       setDropdownOpen(false);
-      if (READ_ONLY) return;
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1443,6 +1436,7 @@
           if (!Array.isArray(parsed)) throw new Error("Formato non valido");
           contatti = parsed;
           saveContatti("Backup importato!");
+          showView("list");
         } catch {
           alert("File JSON non valido.");
         }
@@ -1453,6 +1447,7 @@
 
     document.getElementById("exportPdfBtn").addEventListener("click", async () => {
       setDropdownOpen(false);
+      if (READ_ONLY) return;
       try {
         await ensurePdfLibraries();
         if (generatePdfDirect()) return;
@@ -1469,6 +1464,7 @@
 
     document.getElementById("shareReadOnlyBtn").addEventListener("click", async () => {
       setDropdownOpen(false);
+      if (READ_ONLY) return;
       const url = new URL(window.location.href);
       url.search = "?readonly=1";
       url.hash = "";
