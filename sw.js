@@ -1,4 +1,4 @@
-const CACHE_NAME = "contatti-emergenza-pn-comina-v23";
+const CACHE_NAME = "contatti-emergenza-pn-comina-v24";
 
 const CORE_ASSETS = [
   "./",
@@ -13,7 +13,14 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      await cache.addAll(CORE_ASSETS);
+      await Promise.allSettled(
+        CORE_ASSETS.map(async (asset) => {
+          try {
+            const resp = await fetch(asset, { cache: "no-cache" });
+            if (resp && resp.ok) await cache.put(asset, resp);
+          } catch (e) {}
+        })
+      );
       await self.skipWaiting();
     })()
   );
@@ -40,7 +47,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   const isSameOrigin = url.origin === self.location.origin;
 
-  // Navigazione HTML: network-first con fallback a index.html in cache
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
@@ -58,7 +64,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Risorse locali (HTML, manifest, icona, jsPDF, AutoTable): cache-first con aggiornamento in background
   if (isSameOrigin) {
     event.respondWith(
       (async () => {
@@ -79,7 +84,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Eventuali altre risorse esterne: network-first con fallback in cache
   event.respondWith(
     (async () => {
       try {
