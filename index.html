@@ -826,9 +826,9 @@
         letter-spacing: 0.04em;
       }
 
-      .col-nome { width: 20%; }
-      .col-gruppo { width: 11%; }
-      .col-tel { width: 19%; }
+      .col-nome { width: 19%; }
+      .col-gruppo { width: 13%; }
+      .col-tel { width: 18%; }
       .col-ind { width: 23%; }
       .col-emer { width: 27%; }
 
@@ -842,14 +842,14 @@
         background: #eff6ff;
         color: #1d4ed8;
         border: 0.5px solid #bfdbfe;
-        border-radius: 999px;
-        padding: 1px 5px;
-        font-size: 6.8pt;
+        border-radius: 7px;
+        padding: 1.5px 6px;
+        font-size: 6.9pt;
         font-weight: 600;
+        line-height: 1.25;
         max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        white-space: normal;
+        word-break: break-word;
       }
 
       .print-phone {
@@ -1308,6 +1308,18 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatGroupForPrint(group) {
+      const clean = String(group || "").trim();
+      if (!clean) return "—";
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 2) {
+        const first = parts.slice(0, -1).join(" ");
+        const last = parts[parts.length - 1];
+        return `${escapeHtml(first)}<br>${escapeHtml(last)}`;
+      }
+      return escapeHtml(clean);
+    }
+
     function refreshGroups() {
       const counts = new Map();
       contatti.forEach(c => {
@@ -1511,7 +1523,7 @@
               <div class="print-name">${displayName}</div>
               ${c.email ? `<span class="print-email-sub">${escapeHtml(c.email)}</span>` : ""}
             </td>
-            <td class="col-gruppo"><span class="print-group-pill">${escapeHtml(c.gruppo || "—")}</span></td>
+            <td class="col-gruppo"><span class="print-group-pill">${formatGroupForPrint(c.gruppo)}</span></td>
             <td class="col-tel">${phones || "—"}</td>
             <td class="col-ind">${escapeHtml(c.indirizzo || "—")}</td>
             <td class="col-emer">${notes || "—"}</td>
