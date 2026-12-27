@@ -1675,13 +1675,38 @@
     document.getElementById("exportPdfBtn").addEventListener("click", () => {
       setDropdownOpen(false);
       buildPrintView();
+
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+      let printCompleted = false;
       const cleanup = () => {
         printView.innerHTML = "";
-        window.removeEventListener("afterprint", cleanup);
+        window.removeEventListener("afterprint", onAfterPrint);
       };
-      window.addEventListener("afterprint", cleanup);
-      window.print();
-      setTimeout(cleanup, 1500);
+      const onAfterPrint = () => {
+        printCompleted = true;
+        cleanup();
+      };
+
+      window.addEventListener("afterprint", onAfterPrint);
+
+      try {
+        window.print();
+      } catch (err) {
+        cleanup();
+      }
+
+      if (isIOS && isStandalone) {
+        setTimeout(() => {
+          if (!printCompleted && printView.innerHTML) {
+            alert("Su iPhone, per esportare in PDF apri la pagina in Safari (Condividi → Stampa → Salva su File).");
+            cleanup();
+          }
+        }, 1200);
+      }
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
