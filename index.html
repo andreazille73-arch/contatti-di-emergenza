@@ -631,27 +631,205 @@
       gap: 8px;
     }
 
+    /* Vista dedicata solo alla stampa / PDF */
+    .print-view {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 13mm 11mm 15mm;
+
+      @bottom-left {
+        content: "Pordenone Comina · Rubrica emergenze (alfabetica)";
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+      }
+
+      @bottom-right {
+        content: "Pag. " counter(page) " / " counter(pages);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 7.5pt;
+        font-weight: 600;
+        color: #334155;
+      }
+    }
+
     @media print {
       html, body {
         position: static !important;
         height: auto !important;
         overflow: visible !important;
         background: #fff !important;
-        color: #000 !important;
+        color: #0f172a !important;
         padding: 0 !important;
         touch-action: auto !important;
+        font-size: 8.3pt;
+        line-height: 1.35;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
-      .top-bar, .bottom-bar, .header-actions, dialog {
+
+      .top-bar, .home-view, .list-view, .bottom-bar, dialog {
         display: none !important;
       }
-      .list-view {
+
+      .print-view {
         display: block !important;
-        padding: 0 !important;
+        width: 100%;
       }
-      .card {
+
+      .print-banner {
+        background: #0f172a;
+        color: #ffffff;
+        border-bottom: 3px solid #c81e1e;
+        border-radius: 6px;
+        padding: 10px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .print-title {
+        font-size: 13pt;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+
+      .print-subtitle {
+        font-size: 8pt;
+        color: #cbd5e1;
+        margin-top: 1px;
+      }
+
+      .print-meta {
+        text-align: right;
+        font-size: 7.8pt;
+        color: #e2e8f0;
+        white-space: nowrap;
+      }
+
+      .print-meta strong {
+        color: #fca5a5;
+        font-size: 9pt;
+      }
+
+      .print-refs {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        gap: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #0f172a;
+        border-radius: 4px;
+        padding: 6px 10px;
+        margin-bottom: 10px;
+        font-size: 7.7pt;
+      }
+
+      .print-refs-label {
+        font-size: 6.6pt;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #b91c1c;
+        font-weight: 700;
+      }
+
+      table.print-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      table.print-table thead {
+        display: table-header-group;
+      }
+
+      table.print-table th {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-top: 1px solid #94a3b8;
+        border-bottom: 1.5px solid #0f172a;
+        padding: 5px 6px;
+        text-align: left;
+        font-size: 7.2pt;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      table.print-table td {
+        border-bottom: 0.5px solid #e2e8f0;
+        padding: 4.5px 6px;
+        vertical-align: top;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+      }
+
+      table.print-table tr.contact-row {
         break-inside: avoid;
-        box-shadow: none !important;
-        border-color: #cbd5e1 !important;
+        page-break-inside: avoid;
+      }
+
+      table.print-table tr.alpha-row td {
+        background: #fef2f2;
+        color: #991b1b;
+        font-weight: 800;
+        font-size: 9pt;
+        padding: 5px 6px 3px;
+        border-top: 1.2px solid #dc2626;
+        border-bottom: 1px solid #fecaca;
+        letter-spacing: 0.04em;
+      }
+
+      .col-nome { width: 21%; }
+      .col-gruppo { width: 14%; }
+      .col-tel { width: 16%; white-space: nowrap; }
+      .col-ind { width: 22%; }
+      .col-emer { width: 27%; }
+
+      .print-name {
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .print-group-pill {
+        display: inline-block;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 0.5px solid #bfdbfe;
+        border-radius: 999px;
+        padding: 1px 6px;
+        font-size: 7.1pt;
+        font-weight: 600;
+      }
+
+      .print-phone {
+        font-weight: 600;
+        color: #0f172a;
+      }
+
+      .print-emer-sub {
+        display: block;
+        color: #991b1b;
+        font-size: 7.3pt;
+        font-weight: 600;
+      }
+
+      .print-fam-sub {
+        display: block;
+        color: #475569;
+        font-size: 7.2pt;
+        margin-top: 1px;
+      }
+
+      .print-email-sub {
+        display: block;
+        color: #64748b;
+        font-size: 7.1pt;
+        margin-top: 1px;
       }
     }
   </style>
@@ -726,6 +904,9 @@
     </div>
     <div class="grid" id="list"></div>
   </section>
+
+  <!-- Vista compatta dedicata al PDF -->
+  <section class="print-view" id="printView" aria-hidden="true"></section>
 
   <!-- Barra fissa in basso -->
   <nav class="bottom-bar" aria-label="Azioni rapide">
@@ -928,6 +1109,7 @@
     const listTitle = document.getElementById("listTitle");
     const gruppiList = document.getElementById("gruppiList");
     const listEl = document.getElementById("list");
+    const printView = document.getElementById("printView");
     const statsEl = document.getElementById("stats");
     const savedBadge = document.getElementById("savedBadge");
 
@@ -1018,7 +1200,7 @@
         if (!c.gruppo) return;
         counts.set(c.gruppo, (counts.get(c.gruppo) || 0) + 1);
       });
-      const groups = [...counts.keys()].sort();
+      const groups = [...counts.keys()].sort((a, b) => a.localeCompare(b, "it", { sensitivity: "base" }));
       if (selectedGroup && !groups.includes(selectedGroup)) selectedGroup = "";
 
       groupSelect.innerHTML = [
@@ -1136,6 +1318,93 @@
       }).join("");
     }
 
+    function buildPrintView() {
+      const sorted = [...contatti].sort((a, b) => {
+        const byName = (a.nome || "").localeCompare(b.nome || "", "it", { sensitivity: "base" });
+        if (byName !== 0) return byName;
+        return (a.gruppo || "").localeCompare(b.gruppo || "", "it", { sensitivity: "base" });
+      });
+
+      const today = new Date().toLocaleDateString("it-IT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+
+      let currentLetter = "";
+      const rowsHtml = sorted.map((c) => {
+        const rawInitial = (c.nome || "#").trim().charAt(0).toUpperCase();
+        const letter = /[A-ZÀ-Ü]/.test(rawInitial)
+          ? rawInitial.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          : "#";
+
+        let alphaRow = "";
+        if (letter !== currentLetter) {
+          currentLetter = letter;
+          alphaRow = `<tr class="alpha-row"><td colspan="5">${escapeHtml(letter)}</td></tr>`;
+        }
+
+        const phones = [
+          c.cel ? `<span class="print-phone">Cel ${escapeHtml(c.cel)}</span>` : "",
+          c.tel ? `<span class="print-phone">Tel ${escapeHtml(c.tel)}</span>` : ""
+        ].filter(Boolean).join("<br>");
+
+        const notes = [
+          c.emergenza ? `<span class="print-emer-sub">Emerg.: ${escapeHtml(c.emergenza)}</span>` : "",
+          c.famiglia ? `<span class="print-fam-sub">Fam.: ${escapeHtml(c.famiglia)}</span>` : ""
+        ].filter(Boolean).join("");
+
+        return `
+          ${alphaRow}
+          <tr class="contact-row">
+            <td class="col-nome">
+              <div class="print-name">${escapeHtml(c.nome)}</div>
+              ${c.email ? `<span class="print-email-sub">${escapeHtml(c.email)}</span>` : ""}
+            </td>
+            <td class="col-gruppo"><span class="print-group-pill">${escapeHtml(c.gruppo || "—")}</span></td>
+            <td class="col-tel">${phones || "—"}</td>
+            <td class="col-ind">${escapeHtml(c.indirizzo || "—")}</td>
+            <td class="col-emer">${notes || "—"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      printView.innerHTML = `
+        <div class="print-banner">
+          <div>
+            <div class="print-title">Contatti di emergenza · Pordenone Comina</div>
+            <div class="print-subtitle">Elenco alfabetico aggiornato</div>
+          </div>
+          <div class="print-meta">
+            <div><strong>${sorted.length}</strong> contatti</div>
+            <div>${escapeHtml(today)}</div>
+          </div>
+        </div>
+        <div class="print-refs">
+          <div>
+            <div class="print-refs-label">Sorvegliante di circoscrizione</div>
+            <div><strong>Antonio Risolvi</strong> · Cel 3928334481</div>
+          </div>
+          <div>
+            <div class="print-refs-label">Coordinatore corpo anziani (CCA)</div>
+            <div><strong>Andrea De Lucca</strong> · Cel 3803830821 · deluccandrea@gmail.com</div>
+          </div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th class="col-nome">Nome e Cognome</th>
+              <th class="col-gruppo">Gruppo</th>
+              <th class="col-tel">Telefoni</th>
+              <th class="col-ind">Indirizzo</th>
+              <th class="col-emer">Emergenza / Famiglia</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
     searchInputs.forEach(inp => {
       inp.addEventListener("input", () => {
         syncSearchValues(inp.value);
@@ -1236,28 +1505,14 @@
 
     document.getElementById("exportPdfBtn").addEventListener("click", () => {
       setDropdownOpen(false);
-      const wasList = document.documentElement.classList.contains("view-list");
-      const prevGroup = selectedGroup;
-      const prevQuery = activeQuery;
-
-      selectedGroup = "";
-      activeQuery = "";
-      refreshGroups();
-      document.documentElement.classList.add("view-list");
-      render();
-
-      const restore = () => {
-        selectedGroup = prevGroup;
-        activeQuery = prevQuery;
-        refreshGroups();
-        document.documentElement.classList.toggle("view-list", wasList);
-        render();
-        window.removeEventListener("afterprint", restore);
+      buildPrintView();
+      const cleanup = () => {
+        printView.innerHTML = "";
+        window.removeEventListener("afterprint", cleanup);
       };
-
-      window.addEventListener("afterprint", restore);
+      window.addEventListener("afterprint", cleanup);
       window.print();
-      setTimeout(restore, 1500);
+      setTimeout(cleanup, 1500);
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
