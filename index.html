@@ -8,8 +8,8 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.png" />
   <title>Contatti di emergenza – Pordenone Comina</title>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="./jspdf.umd.min.js"></script>
+  <script src="./jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --bg: #eef2f7;
@@ -81,12 +81,8 @@
       touch-action: manipulation;
     }
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    .container { max-width: 960px; margin: 0 auto; }
 
-    /* Topbar compatta per vista Elenco */
     .top-bar {
       position: sticky;
       top: 0;
@@ -99,9 +95,7 @@
       display: none;
     }
 
-    html.view-list .top-bar {
-      display: block;
-    }
+    html.view-list .top-bar { display: block; }
 
     .top-bar-row {
       display: flex;
@@ -110,13 +104,8 @@
       margin-bottom: 10px;
     }
 
-    .top-bar-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      flex: 1;
-    }
+    .top-bar-title { font-size: 1.05rem; font-weight: 800; flex: 1; }
 
-    /* Pagina Home adattata allo schermo */
     .home-view {
       height: 100dvh;
       padding: calc(14px + env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));
@@ -130,15 +119,13 @@
       touch-action: pan-y;
     }
 
-    html.view-list .home-view {
-      display: none;
-    }
+    html.view-list .home-view { display: none; }
 
     .hero-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 16px;
+      padding: 16px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
@@ -162,11 +149,7 @@
       line-height: 1.15;
     }
 
-    .home-subtitle {
-      font-size: clamp(0.9rem, 3vw, 1.05rem);
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .home-subtitle { font-size: clamp(0.9rem, 3vw, 1.05rem); color: var(--muted); font-weight: 600; }
 
     .update-box {
       display: inline-flex;
@@ -183,10 +166,7 @@
       color: var(--text);
     }
 
-    .update-label {
-      color: var(--muted);
-      white-space: nowrap;
-    }
+    .update-label { color: var(--muted); white-space: nowrap; }
 
     .update-select {
       border: 1px solid var(--border);
@@ -200,9 +180,7 @@
       outline: none;
     }
 
-    .update-select:focus {
-      border-color: var(--accent);
-    }
+    .update-select:focus { border-color: var(--accent); }
 
     .ref-inline {
       background: var(--bg);
@@ -224,35 +202,12 @@
       margin-bottom: 1px;
     }
 
-    .ref-name {
-      font-weight: 750;
-      font-size: 0.9rem;
-    }
+    .ref-name { font-weight: 750; font-size: 0.9rem; }
+    .ref-links { font-size: 0.82rem; margin-top: 1px; }
+    .ref-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
 
-    .ref-links {
-      font-size: 0.82rem;
-      margin-top: 1px;
-    }
-
-    .ref-links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .search-form {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .search-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-      flex: 1;
-    }
+    .search-form { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .search-wrap { position: relative; display: flex; align-items: center; flex: 1; }
 
     input[type="search"] {
       width: 100%;
@@ -286,31 +241,11 @@
       place-items: center;
     }
 
-    .clear-search.visible {
-      display: grid;
-    }
+    .clear-search.visible { display: grid; }
+    .search-btn { padding: 11px 14px; border-radius: 14px; font-size: 1rem; line-height: 1; flex-shrink: 0; }
 
-    .search-btn {
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-size: 1rem;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .group-select-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .group-select-label {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 750;
-    }
+    .group-select-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .group-select-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 750; }
 
     select.group-select {
       width: 100%;
@@ -325,18 +260,9 @@
       cursor: pointer;
     }
 
-    select.group-select:focus {
-      border-color: var(--accent);
-    }
+    select.group-select:focus { border-color: var(--accent); }
 
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
 
     .chip {
@@ -351,21 +277,10 @@
       cursor: pointer;
     }
 
-    .chip.active {
-      background: var(--text);
-      color: var(--card);
-      border-color: var(--text);
-    }
+    .chip.active { background: var(--text); color: var(--card); border-color: var(--text); }
 
-    /* Vista Elenco */
-    .list-view {
-      padding: 16px;
-      display: none;
-    }
-
-    html.view-list .list-view {
-      display: block;
-    }
+    .list-view { padding: 16px; display: none; }
+    html.view-list .list-view { display: block; }
 
     .stats {
       font-size: 0.82rem;
@@ -378,16 +293,9 @@
       flex-wrap: wrap;
     }
 
-    .saved-badge {
-      color: var(--success);
-      font-weight: 700;
-    }
+    .saved-badge { color: var(--success); font-weight: 700; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 12px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
 
     .card {
       background: var(--card);
@@ -400,17 +308,8 @@
       gap: 10px;
     }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .name {
-      font-size: 1.06rem;
-      font-weight: 750;
-    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .name { font-size: 1.06rem; font-weight: 750; }
 
     .badge {
       font-size: 0.72rem;
@@ -422,39 +321,11 @@
       white-space: nowrap;
     }
 
-    .header-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-    }
-
-    .row {
-      font-size: 0.88rem;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .card a {
-      color: var(--accent);
-      text-decoration: none;
-      word-break: break-word;
-    }
-
-    .phones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .row { font-size: 0.88rem; display: flex; flex-direction: column; gap: 3px; }
+    .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .card a { color: var(--accent); text-decoration: none; word-break: break-word; }
+    .phones { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .phone-btn {
       background: var(--bg);
@@ -474,9 +345,7 @@
       font-size: 0.84rem;
     }
 
-    .emergency-box .label {
-      color: var(--primary);
-    }
+    .emergency-box .label { color: var(--primary); }
 
     button, .btn {
       appearance: none;
@@ -495,11 +364,7 @@
       text-decoration: none;
     }
 
-    .btn-sm {
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      border-radius: 8px;
-    }
+    .btn-sm { padding: 4px 10px; font-size: 0.76rem; border-radius: 8px; }
 
     .btn-primary {
       background: linear-gradient(135deg, #dc2626, #b91c1c);
@@ -508,11 +373,7 @@
       box-shadow: 0 4px 14px rgba(185, 28, 28, 0.28);
     }
 
-    .btn-danger {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: var(--primary);
-    }
+    .btn-danger { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
 
     .empty {
       grid-column: 1 / -1;
@@ -524,7 +385,6 @@
       border-radius: var(--radius-lg);
     }
 
-    /* Barra fissa in basso */
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -548,18 +408,8 @@
       justify-content: space-between;
     }
 
-    .dropdown {
-      position: relative;
-      flex: 1;
-      max-width: 240px;
-    }
-
-    .dropdown-toggle {
-      width: 100%;
-      justify-content: space-between;
-      padding: 11px 14px;
-      border-radius: 12px;
-    }
+    .dropdown { position: relative; flex: 1; max-width: 240px; }
+    .dropdown-toggle { width: 100%; justify-content: space-between; padding: 11px 14px; border-radius: 12px; }
 
     .dropdown-menu {
       display: none;
@@ -576,9 +426,7 @@
       gap: 3px;
     }
 
-    .dropdown.open .dropdown-menu {
-      display: flex;
-    }
+    .dropdown.open .dropdown-menu { display: flex; }
 
     .dropdown-item {
       width: 100%;
@@ -590,23 +438,10 @@
       font-size: 0.9rem;
     }
 
-    .dropdown-item:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
+    .dropdown-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .dropdown-item.danger:hover { background: var(--primary-soft); color: var(--primary); }
+    .bottom-add { padding: 11px 16px; border-radius: 12px; white-space: nowrap; }
 
-    .dropdown-item.danger:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .bottom-add {
-      padding: 11px 16px;
-      border-radius: 12px;
-      white-space: nowrap;
-    }
-
-    /* Modale modifica */
     dialog {
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -619,10 +454,7 @@
       margin: auto;
     }
 
-    dialog::backdrop {
-      background: rgba(2, 6, 23, 0.62);
-      backdrop-filter: blur(3px);
-    }
+    dialog::backdrop { background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(3px); }
 
     .modal-head {
       padding: 14px 16px;
@@ -641,11 +473,7 @@
       max-height: 65dvh;
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
 
     .field input, .field textarea {
       width: 100%;
@@ -658,11 +486,7 @@
       font-family: inherit;
     }
 
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .modal-foot {
       padding: 12px 16px;
@@ -674,35 +498,9 @@
       flex-wrap: wrap;
     }
 
-    .modal-foot-right {
-      display: flex;
-      gap: 8px;
-    }
+    .modal-foot-right { display: flex; gap: 8px; }
 
-    /* Vista dedicata solo alla stampa / PDF */
-    .print-view {
-      display: none;
-    }
-
-    @page {
-      size: A4 portrait;
-      margin: 11mm 8mm 13mm;
-
-      @bottom-left {
-        content: "Pordenone Comina · Rubrica emergenze (per cognome)";
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        font-size: 7.5pt;
-        color: #64748b;
-      }
-
-      @bottom-right {
-        content: "Pag. " counter(page) " / " counter(pages);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        font-size: 7.5pt;
-        font-weight: 600;
-        color: #334155;
-      }
-    }
+    .print-view { display: none; }
 
     @media print {
       html, body {
@@ -719,14 +517,8 @@
         print-color-adjust: exact;
       }
 
-      .top-bar, .home-view, .list-view, .bottom-bar, dialog {
-        display: none !important;
-      }
-
-      .print-view {
-        display: block !important;
-        width: 100%;
-      }
+      .top-bar, .home-view, .list-view, .bottom-bar, dialog { display: none !important; }
+      .print-view { display: block !important; width: 100%; }
 
       .print-banner {
         background: #0f172a;
@@ -741,29 +533,10 @@
         margin-bottom: 7px;
       }
 
-      .print-title {
-        font-size: 12.5pt;
-        font-weight: 800;
-        letter-spacing: -0.01em;
-      }
-
-      .print-subtitle {
-        font-size: 7.8pt;
-        color: #cbd5e1;
-        margin-top: 1px;
-      }
-
-      .print-meta {
-        text-align: right;
-        font-size: 7.6pt;
-        color: #e2e8f0;
-        white-space: nowrap;
-      }
-
-      .print-meta strong {
-        color: #fca5a5;
-        font-size: 8.8pt;
-      }
+      .print-title { font-size: 12.5pt; font-weight: 800; }
+      .print-subtitle { font-size: 7.8pt; color: #cbd5e1; margin-top: 1px; }
+      .print-meta { text-align: right; font-size: 7.6pt; color: #e2e8f0; white-space: nowrap; }
+      .print-meta strong { color: #fca5a5; font-size: 8.8pt; }
 
       .print-refs {
         display: grid;
@@ -786,43 +559,30 @@
         font-weight: 700;
       }
 
-      table.print-table {
-        width: 100%;
-        border-collapse: collapse;
-        table-layout: fixed;
-      }
-
-      table.print-table thead {
-        display: table-header-group;
-      }
+      table.print-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      table.print-table thead { display: table-header-group; }
 
       table.print-table th {
         background: #f1f5f9;
         color: #0f172a;
         border-top: 1px solid #94a3b8;
         border-bottom: 1.5px solid #0f172a;
-        padding: 5px 5px;
+        padding: 5px;
         text-align: left;
         font-size: 6.9pt;
         text-transform: uppercase;
         letter-spacing: 0.03em;
-        overflow: hidden;
       }
 
       table.print-table td {
         border-bottom: 0.5px solid #e2e8f0;
         padding: 4.5px 5px;
         vertical-align: top;
-        min-width: 0;
-        overflow: hidden;
         word-wrap: break-word;
         overflow-wrap: anywhere;
       }
 
-      table.print-table tr.contact-row {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
+      table.print-table tr.contact-row { break-inside: avoid; page-break-inside: avoid; }
 
       table.print-table tr.alpha-row td {
         background: #fef2f2;
@@ -832,7 +592,6 @@
         padding: 5px 6px 3px;
         border-top: 1.2px solid #dc2626;
         border-bottom: 1px solid #fecaca;
-        letter-spacing: 0.04em;
       }
 
       .col-nome { width: 19%; }
@@ -841,60 +600,24 @@
       .col-ind { width: 23%; }
       .col-emer { width: 27%; }
 
-      .print-name {
-        font-weight: 700;
-        color: #0f172a;
-      }
+      .print-name { font-weight: 700; color: #0f172a; }
 
       .print-group-pill {
         display: inline-block;
-        background: #eff6ff;
         color: #1d4ed8;
-        border: 0.5px solid #bfdbfe;
-        border-radius: 7px;
-        padding: 1.5px 6px;
-        font-size: 6.9pt;
-        font-weight: 600;
+        font-size: 7.5pt;
+        font-weight: 700;
         line-height: 1.25;
-        max-width: 100%;
-        white-space: normal;
-        word-break: break-word;
       }
 
-      .print-phone {
-        display: block;
-        font-weight: 600;
-        font-size: 7.4pt;
-        color: #0f172a;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
-
-      .print-emer-sub {
-        display: block;
-        color: #991b1b;
-        font-size: 7.1pt;
-        font-weight: 600;
-      }
-
-      .print-fam-sub {
-        display: block;
-        color: #475569;
-        font-size: 7pt;
-        margin-top: 1px;
-      }
-
-      .print-email-sub {
-        display: block;
-        color: #64748b;
-        font-size: 6.9pt;
-        margin-top: 1px;
-      }
+      .print-phone { display: block; font-weight: 600; font-size: 7.4pt; color: #0f172a; white-space: nowrap; }
+      .print-emer-sub { display: block; color: #991b1b; font-size: 7.1pt; font-weight: 600; }
+      .print-fam-sub { display: block; color: #475569; font-size: 7pt; margin-top: 1px; }
+      .print-email-sub { display: block; color: #64748b; font-size: 6.9pt; margin-top: 1px; }
     }
   </style>
 </head>
 <body>
-  <!-- Topbar visibile nella pagina Elenco -->
   <header class="top-bar">
     <div class="container">
       <div class="top-bar-row">
@@ -912,7 +635,6 @@
     </div>
   </header>
 
-  <!-- Pagina Home -->
   <main class="container home-view" id="homeView">
     <section class="hero-card">
       <div class="title-block">
@@ -973,7 +695,6 @@
     </section>
   </main>
 
-  <!-- Pagina Elenco -->
   <section class="container list-view" id="listView">
     <div class="stats">
       <span id="stats"></span>
@@ -982,10 +703,8 @@
     <div class="grid" id="list"></div>
   </section>
 
-  <!-- Vista compatta dedicata al PDF -->
   <section class="print-view" id="printView" aria-hidden="true"></section>
 
-  <!-- Barra fissa in basso -->
   <nav class="bottom-bar" aria-label="Azioni rapide">
     <div class="bottom-bar-inner">
       <div class="dropdown" id="ioDropdown">
@@ -1005,7 +724,6 @@
     </div>
   </nav>
 
-  <!-- Modale modifica -->
   <dialog id="editDialog">
     <form id="editForm" method="dialog">
       <div class="modal-head">
@@ -1062,6 +780,7 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
+    const APP_BUILD = "2026-12-27-v4";
 
     const DEFAULT_CONTATTI = [
       { gruppo: "Andrea De Lucca", nome: "Elfio Babuin", indirizzo: "Via Monte Grappa, 65 - Cordenons", tel: "04341880938", cel: "3394804942", email: "", famiglia: "Babuin, Laura (3293555275); Babuin, Valeria (3387852839)", emergenza: "(contatto) Eddi Altan - 3270706050" },
@@ -1210,29 +929,54 @@
     const fFamiglia = document.getElementById("fFamiglia");
     const fEmergenza = document.getElementById("fEmergenza");
 
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[data-dynamic-src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.dataset.dynamicSrc = src;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("Errore caricamento " + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensurePdfLibraries() {
+      if (window.jspdf?.jsPDF && typeof window.jspdf.jsPDF.API?.autoTable === "function") {
+        return true;
+      }
+      const cdnUrls = [
+        "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+        "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"
+      ];
+      try {
+        if (!window.jspdf?.jsPDF) await loadScript(cdnUrls[0]);
+        await loadScript(cdnUrls[1]);
+        return Boolean(window.jspdf?.jsPDF);
+      } catch {
+        return Boolean(window.jspdf?.jsPDF);
+      }
+    }
+
     function initUpdateSelectors() {
       const now = new Date();
       const currentYear = now.getFullYear();
       const years = [];
-      for (let y = currentYear + 1; y >= 2023; y--) {
-        years.push(String(y));
-      }
+      for (let y = currentYear + 1; y >= 2023; y--) years.push(String(y));
       updateYearSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
 
       let saved = null;
-      try {
-        saved = JSON.parse(localStorage.getItem(UPDATE_DATE_KEY) || "null");
-      } catch (e) {}
+      try { saved = JSON.parse(localStorage.getItem(UPDATE_DATE_KEY) || "null"); } catch (e) {}
 
       const defaultMonth = String(now.getMonth() + 1).padStart(2, "0");
       const defaultYear = String(currentYear);
 
-      const month = saved?.month && updateMonthSelect.querySelector(`option[value="${saved.month}"]`)
-        ? saved.month
-        : defaultMonth;
-      const year = saved?.year && updateYearSelect.querySelector(`option[value="${saved.year}"]`)
-        ? saved.year
-        : defaultYear;
+      const month = saved?.month && updateMonthSelect.querySelector(`option[value="${saved.month}"]`) ? saved.month : defaultMonth;
+      const year = saved?.year && updateYearSelect.querySelector(`option[value="${saved.year}"]`) ? saved.year : defaultYear;
 
       updateMonthSelect.value = month;
       updateYearSelect.value = year;
@@ -1262,9 +1006,7 @@
     }
 
     window.addEventListener("scroll", lockHomeScroll, { passive: true });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("scroll", lockHomeScroll, { passive: true });
-    }
+    if (window.visualViewport) window.visualViewport.addEventListener("scroll", lockHomeScroll, { passive: true });
 
     function showView(view) {
       document.documentElement.classList.toggle("view-list", view === "list");
@@ -1302,9 +1044,7 @@
     function saveContatti(msg = "Salvato in locale") {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(contatti));
       savedBadge.textContent = msg;
-      setTimeout(() => {
-        if (savedBadge.textContent === msg) savedBadge.textContent = "";
-      }, 3000);
+      setTimeout(() => { if (savedBadge.textContent === msg) savedBadge.textContent = ""; }, 3000);
       refreshGroups();
       render();
     }
@@ -1317,16 +1057,22 @@
         .replace(/"/g, "&quot;");
     }
 
-    function formatGroupForPrint(group) {
-      const clean = String(group || "").trim();
+    function getGroupSurname(group) {
+      const clean = String(group || "").trim().replace(/\s+/g, " ");
       if (!clean) return "—";
-      const parts = clean.split(/\s+/);
-      if (parts.length >= 2) {
-        const first = parts.slice(0, -1).join(" ");
-        const last = parts[parts.length - 1];
-        return `${escapeHtml(first)}<br>${escapeHtml(last)}`;
+      const parts = clean.split(" ");
+      if (parts.length === 1) return parts[0];
+
+      const particles = new Set([
+        "de", "del", "della", "delle", "dello", "dei", "degli",
+        "di", "da", "dal", "dalla", "lo", "la", "le", "van", "von"
+      ]);
+
+      let startIdx = parts.length - 1;
+      while (startIdx > 1 && particles.has(parts[startIdx - 1].toLowerCase())) {
+        startIdx--;
       }
-      return escapeHtml(clean);
+      return parts.slice(startIdx).join(" ");
     }
 
     function refreshGroups() {
@@ -1395,9 +1141,7 @@
     }
 
     function syncSearchValues(val) {
-      searchInputs.forEach(inp => {
-        if (inp.value !== val) inp.value = val;
-      });
+      searchInputs.forEach(inp => { if (inp.value !== val) inp.value = val; });
       clearBtns.forEach(btn => btn.classList.toggle("visible", val.length > 0));
     }
 
@@ -1430,10 +1174,7 @@
       }
 
       listEl.innerHTML = filtered.map(({ c, idx }) => {
-        const mapsUrl = c.indirizzo
-          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.indirizzo)}`
-          : "";
-
+        const mapsUrl = c.indirizzo ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.indirizzo)}` : "";
         return `
           <article class="card">
             <div class="card-header">
@@ -1461,12 +1202,7 @@
       if (parts.length === 1) {
         const key = parts[0].toLowerCase();
         const raw = key.charAt(0).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        return {
-          surname: parts[0],
-          given: "",
-          letter: /[A-Z]/.test(raw) ? raw : "#",
-          sortText: key
-        };
+        return { surname: parts[0], given: "", letter: /[A-Z]/.test(raw) ? raw : "#", sortText: key };
       }
 
       const particles = new Set([
@@ -1475,21 +1211,14 @@
       ]);
 
       let startIdx = parts.length - 1;
-      while (startIdx > 1 && particles.has(parts[startIdx - 1].toLowerCase())) {
-        startIdx--;
-      }
+      while (startIdx > 1 && particles.has(parts[startIdx - 1].toLowerCase())) startIdx--;
 
       const surname = parts.slice(startIdx).join(" ");
       const given = parts.slice(0, startIdx).join(" ");
       const sortText = `${surname} ${given}`.toLowerCase();
       const rawInitial = surname.charAt(0).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-      return {
-        surname,
-        given,
-        letter: /[A-Z]/.test(rawInitial) ? rawInitial : "#",
-        sortText
-      };
+      return { surname, given, letter: /[A-Z]/.test(rawInitial) ? rawInitial : "#", sortText };
     }
 
     function getSortedContactsForPrint() {
@@ -1514,10 +1243,8 @@
           alphaRow = `<tr class="alpha-row"><td colspan="5">${escapeHtml(key.letter)}</td></tr>`;
         }
 
-        const displayName = key.given
-          ? `${escapeHtml(key.surname)}, ${escapeHtml(key.given)}`
-          : escapeHtml(c.nome);
-
+        const displayName = key.given ? `${escapeHtml(key.surname)}, ${escapeHtml(key.given)}` : escapeHtml(c.nome);
+        const groupSurname = getGroupSurname(c.gruppo);
         const phones = [
           c.cel ? `<span class="print-phone">Cel ${escapeHtml(c.cel)}</span>` : "",
           c.tel ? `<span class="print-phone">Tel ${escapeHtml(c.tel)}</span>` : ""
@@ -1535,7 +1262,7 @@
               <div class="print-name">${displayName}</div>
               ${c.email ? `<span class="print-email-sub">${escapeHtml(c.email)}</span>` : ""}
             </td>
-            <td class="col-gruppo"><span class="print-group-pill">${formatGroupForPrint(c.gruppo)}</span></td>
+            <td class="col-gruppo"><span class="print-group-pill">${escapeHtml(groupSurname)}</span></td>
             <td class="col-tel">${phones || "—"}</td>
             <td class="col-ind">${escapeHtml(c.indirizzo || "—")}</td>
             <td class="col-emer">${notes || "—"}</td>
@@ -1584,6 +1311,8 @@
       if (!jsPDFCtor) return false;
 
       const doc = new jsPDFCtor({ orientation: "portrait", unit: "mm", format: "a4" });
+      if (typeof doc.autoTable !== "function") return false;
+
       const sorted = getSortedContactsForPrint();
       const updatedLabel = getUpdateLabel();
 
@@ -1639,70 +1368,64 @@
 
         const displayName = key.given ? `${key.surname}, ${key.given}` : c.nome;
         const nomeCell = c.email ? `${displayName}\n${c.email}` : displayName;
+        const groupSurname = getGroupSurname(c.gruppo);
         const phonesCell = [c.cel ? `Cel ${c.cel}` : "", c.tel ? `Tel ${c.tel}` : ""].filter(Boolean).join("\n") || "—";
         const notesCell = [
           c.emergenza ? `Emerg.: ${c.emergenza}` : "",
           c.famiglia ? `Fam.: ${c.famiglia}` : ""
         ].filter(Boolean).join("\n") || "—";
 
-        body.push([
-          nomeCell,
-          c.gruppo || "—",
-          phonesCell,
-          c.indirizzo || "—",
-          notesCell
-        ]);
+        body.push([nomeCell, groupSurname, phonesCell, c.indirizzo || "—", notesCell]);
       }
 
-      if (typeof doc.autoTable === "function") {
-        doc.autoTable({
-          startY: 44,
-          margin: { left: 8, right: 8, bottom: 14 },
-          head: [["Cognome, Nome", "Gruppo", "Telefoni", "Indirizzo", "Emergenza / Famiglia"]],
-          body,
-          styles: {
-            font: "helvetica",
-            fontSize: 7.4,
-            cellPadding: 1.8,
-            textColor: [15, 23, 42],
-            overflow: "linebreak",
-            valign: "top"
-          },
-          headStyles: {
-            fillColor: [241, 245, 249],
-            textColor: [15, 23, 42],
-            fontStyle: "bold",
-            fontSize: 7.2
-          },
-          columnStyles: {
-            0: { cellWidth: 37 },
-            1: { cellWidth: 25 },
-            2: { cellWidth: 30 },
-            3: { cellWidth: 44 },
-            4: { cellWidth: 58 }
-          },
-          didDrawPage: (data) => {
-            const pageCount = doc.internal.getNumberOfPages();
-            doc.setFontSize(7.5);
-            doc.setTextColor(100, 116, 139);
-            doc.text("Pordenone Comina · Rubrica emergenze (per cognome)", 8, 291);
-            doc.text(`Pag. ${data.pageNumber} / ${pageCount}`, 202, 291, { align: "right" });
+      doc.autoTable({
+        startY: 44,
+        margin: { left: 8, right: 8, bottom: 14 },
+        head: [["Cognome, Nome", "Gruppo", "Telefoni", "Indirizzo", "Emergenza / Famiglia"]],
+        body,
+        styles: {
+          font: "helvetica",
+          fontSize: 7.4,
+          cellPadding: 1.8,
+          textColor: [15, 23, 42],
+          overflow: "linebreak",
+          valign: "top"
+        },
+        headStyles: {
+          fillColor: [241, 245, 249],
+          textColor: [15, 23, 42],
+          fontStyle: "bold",
+          fontSize: 7.2
+        },
+        columnStyles: {
+          0: { cellWidth: 37 },
+          1: { cellWidth: 25 },
+          2: { cellWidth: 30 },
+          3: { cellWidth: 44 },
+          4: { cellWidth: 58 }
+        },
+        didParseCell: (data) => {
+          if (data.section === "body" && data.column.index === 1) {
+            data.cell.styles.textColor = [29, 78, 216];
+            data.cell.styles.fontStyle = "bold";
           }
-        });
-      }
+        },
+        didDrawPage: (data) => {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(100, 116, 139);
+          doc.text("Pordenone Comina · Rubrica emergenze (per cognome)", 8, 291);
+          doc.text(`Pag. ${data.pageNumber} / ${pageCount}`, 202, 291, { align: "right" });
+        }
+      });
 
       doc.save("contatti-emergenza-pordenone-comina.pdf");
       return true;
     }
 
     searchInputs.forEach(inp => {
-      inp.addEventListener("input", () => {
-        syncSearchValues(inp.value);
-        lockHomeScroll();
-      });
-      inp.addEventListener("focus", () => {
-        setTimeout(lockHomeScroll, 50);
-      });
+      inp.addEventListener("input", () => { syncSearchValues(inp.value); lockHomeScroll(); });
+      inp.addEventListener("focus", () => { setTimeout(lockHomeScroll, 50); });
     });
 
     clearBtns.forEach(btn => {
@@ -1793,15 +1516,12 @@
       e.target.value = "";
     });
 
-    document.getElementById("exportPdfBtn").addEventListener("click", () => {
+    document.getElementById("exportPdfBtn").addEventListener("click", async () => {
       setDropdownOpen(false);
-
-      // Prova prima la generazione diretta PDF (funziona anche su iPhone dalla Home)
       try {
+        await ensurePdfLibraries();
         if (generatePdfDirect()) return;
-      } catch (err) {
-        // Fallback a stampa nativa se jsPDF non è disponibile
-      }
+      } catch (err) {}
 
       buildPrintView();
       const cleanup = () => {
@@ -1809,12 +1529,7 @@
         window.removeEventListener("afterprint", cleanup);
       };
       window.addEventListener("afterprint", cleanup);
-
-      try {
-        window.print();
-      } catch (err) {
-        cleanup();
-      }
+      try { window.print(); } catch (err) { cleanup(); }
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
@@ -1834,7 +1549,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register(`./sw.js?v=${APP_BUILD}`).catch(() => {});
       });
     }
 
