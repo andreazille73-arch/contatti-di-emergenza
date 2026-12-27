@@ -638,7 +638,7 @@
 
     @page {
       size: A4 portrait;
-      margin: 13mm 11mm 15mm;
+      margin: 11mm 8mm 13mm;
 
       @bottom-left {
         content: "Pordenone Comina · Rubrica emergenze (per cognome)";
@@ -665,7 +665,7 @@
         color: #0f172a !important;
         padding: 0 !important;
         touch-action: auto !important;
-        font-size: 8.3pt;
+        font-size: 8pt;
         line-height: 1.35;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -685,36 +685,36 @@
         color: #ffffff;
         border-bottom: 3px solid #c81e1e;
         border-radius: 6px;
-        padding: 10px 14px;
+        padding: 9px 13px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        margin-bottom: 8px;
+        margin-bottom: 7px;
       }
 
       .print-title {
-        font-size: 13pt;
+        font-size: 12.5pt;
         font-weight: 800;
         letter-spacing: -0.01em;
       }
 
       .print-subtitle {
-        font-size: 8pt;
+        font-size: 7.8pt;
         color: #cbd5e1;
         margin-top: 1px;
       }
 
       .print-meta {
         text-align: right;
-        font-size: 7.8pt;
+        font-size: 7.6pt;
         color: #e2e8f0;
         white-space: nowrap;
       }
 
       .print-meta strong {
         color: #fca5a5;
-        font-size: 9pt;
+        font-size: 8.8pt;
       }
 
       .print-refs {
@@ -726,12 +726,12 @@
         border-left: 3px solid #0f172a;
         border-radius: 4px;
         padding: 6px 10px;
-        margin-bottom: 10px;
-        font-size: 7.7pt;
+        margin-bottom: 9px;
+        font-size: 7.5pt;
       }
 
       .print-refs-label {
-        font-size: 6.6pt;
+        font-size: 6.5pt;
         text-transform: uppercase;
         letter-spacing: 0.06em;
         color: #b91c1c;
@@ -753,17 +753,20 @@
         color: #0f172a;
         border-top: 1px solid #94a3b8;
         border-bottom: 1.5px solid #0f172a;
-        padding: 5px 6px;
+        padding: 5px 5px;
         text-align: left;
-        font-size: 7.2pt;
+        font-size: 6.9pt;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
+        overflow: hidden;
       }
 
       table.print-table td {
         border-bottom: 0.5px solid #e2e8f0;
-        padding: 4.5px 6px;
+        padding: 4.5px 5px;
         vertical-align: top;
+        min-width: 0;
+        overflow: hidden;
         word-wrap: break-word;
         overflow-wrap: anywhere;
       }
@@ -777,17 +780,17 @@
         background: #fef2f2;
         color: #991b1b;
         font-weight: 800;
-        font-size: 9pt;
+        font-size: 8.8pt;
         padding: 5px 6px 3px;
         border-top: 1.2px solid #dc2626;
         border-bottom: 1px solid #fecaca;
         letter-spacing: 0.04em;
       }
 
-      .col-nome { width: 21%; }
-      .col-gruppo { width: 14%; }
-      .col-tel { width: 16%; white-space: nowrap; }
-      .col-ind { width: 22%; }
+      .col-nome { width: 20%; }
+      .col-gruppo { width: 11%; }
+      .col-tel { width: 19%; }
+      .col-ind { width: 23%; }
       .col-emer { width: 27%; }
 
       .print-name {
@@ -801,34 +804,42 @@
         color: #1d4ed8;
         border: 0.5px solid #bfdbfe;
         border-radius: 999px;
-        padding: 1px 6px;
-        font-size: 7.1pt;
+        padding: 1px 5px;
+        font-size: 6.8pt;
         font-weight: 600;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .print-phone {
+        display: block;
         font-weight: 600;
+        font-size: 7.4pt;
         color: #0f172a;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
 
       .print-emer-sub {
         display: block;
         color: #991b1b;
-        font-size: 7.3pt;
+        font-size: 7.1pt;
         font-weight: 600;
       }
 
       .print-fam-sub {
         display: block;
         color: #475569;
-        font-size: 7.2pt;
+        font-size: 7pt;
         margin-top: 1px;
       }
 
       .print-email-sub {
         display: block;
         color: #64748b;
-        font-size: 7.1pt;
+        font-size: 6.9pt;
         margin-top: 1px;
       }
     }
@@ -1387,7 +1398,7 @@
         const phones = [
           c.cel ? `<span class="print-phone">Cel ${escapeHtml(c.cel)}</span>` : "",
           c.tel ? `<span class="print-phone">Tel ${escapeHtml(c.tel)}</span>` : ""
-        ].filter(Boolean).join("<br>");
+        ].filter(Boolean).join("");
 
         const notes = [
           c.emergenza ? `<span class="print-emer-sub">Emerg.: ${escapeHtml(c.emergenza)}</span>` : "",
