@@ -807,7 +807,7 @@
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
     const CONTATTI_URL = "./contatti.json";
-    const APP_BUILD = "2026-12-27-v9";
+    const APP_BUILD = "2026-12-27-v10";
 
     const READ_ONLY = new URLSearchParams(window.location.search).get("readonly") === "1";
     if (READ_ONLY) {
@@ -975,6 +975,25 @@
       try {
         const res = await fetch(`${CONTATTI_URL}?v=${encodeURIComponent(APP_BUILD)}`, { cache: "no-store" });
         if (!res.ok) return;
+
+        // Aggiorna in automatico mese e anno in sola lettura usando la data reale di contatti.json
+        if (READ_ONLY) {
+          const lastModified = res.headers.get("Last-Modified");
+          if (lastModified) {
+            const d = new Date(lastModified);
+            if (!isNaN(d.getTime())) {
+              const m = String(d.getMonth() + 1).padStart(2, "0");
+              const y = String(d.getFullYear());
+              if (updateMonthSelect.querySelector(`option[value="${m}"]`)) updateMonthSelect.value = m;
+              if (!updateYearSelect.querySelector(`option[value="${y}"]`)) {
+                updateYearSelect.insertAdjacentHTML("afterbegin", `<option value="${y}">${y}</option>`);
+              }
+              updateYearSelect.value = y;
+              if (updateFixedLabel) updateFixedLabel.textContent = getUpdateLabel();
+            }
+          }
+        }
+
         const remote = await res.json();
         if (!Array.isArray(remote)) return;
 
