@@ -182,6 +182,9 @@
 
     .update-select:focus { border-color: var(--accent); }
 
+    .update-fixed { display: none; font-weight: 700; }
+    html.readonly-mode .update-fixed { display: inline; }
+
     .ref-inline {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -443,11 +446,14 @@
     .bottom-add { padding: 11px 16px; border-radius: 12px; white-space: nowrap; }
 
     html.readonly-mode #addBtn,
+    html.readonly-mode #exportBtn,
     html.readonly-mode #importInput,
     html.readonly-mode label[for="importInput"],
     html.readonly-mode #resetBtn,
     html.readonly-mode #deleteBtn,
     html.readonly-mode #shareReadOnlyBtn,
+    html.readonly-mode #updateMonthSelect,
+    html.readonly-mode #updateYearSelect,
     html.readonly-mode .card .header-actions button {
       display: none !important;
     }
@@ -667,6 +673,7 @@
             <option value="12">Dicembre</option>
           </select>
           <select class="update-select" id="updateYearSelect" aria-label="Anno di aggiornamento"></select>
+          <span class="update-fixed" id="updateFixedLabel"></span>
         </div>
       </div>
 
@@ -791,7 +798,7 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-27-v6";
+    const APP_BUILD = "2026-12-27-v7";
 
     const READ_ONLY = new URLSearchParams(window.location.search).get("readonly") === "1";
     if (READ_ONLY) {
@@ -927,6 +934,7 @@
     const savedBadge = document.getElementById("savedBadge");
     const updateMonthSelect = document.getElementById("updateMonthSelect");
     const updateYearSelect = document.getElementById("updateYearSelect");
+    const updateFixedLabel = document.getElementById("updateFixedLabel");
 
     const ioDropdown = document.getElementById("ioDropdown");
     const ioToggleBtn = document.getElementById("ioToggleBtn");
@@ -978,6 +986,11 @@
       }
     }
 
+    function getUpdateLabel() {
+      const monthText = updateMonthSelect.options[updateMonthSelect.selectedIndex]?.text || updateMonthSelect.value;
+      return `${monthText} ${updateYearSelect.value}`;
+    }
+
     function initUpdateSelectors() {
       const now = new Date();
       const currentYear = now.getFullYear();
@@ -996,21 +1009,19 @@
 
       updateMonthSelect.value = month;
       updateYearSelect.value = year;
+      if (updateFixedLabel) updateFixedLabel.textContent = getUpdateLabel();
 
       const persistUpdate = () => {
+        if (READ_ONLY) return;
         localStorage.setItem(UPDATE_DATE_KEY, JSON.stringify({
           month: updateMonthSelect.value,
           year: updateYearSelect.value
         }));
+        if (updateFixedLabel) updateFixedLabel.textContent = getUpdateLabel();
       };
 
       updateMonthSelect.addEventListener("change", persistUpdate);
       updateYearSelect.addEventListener("change", persistUpdate);
-    }
-
-    function getUpdateLabel() {
-      const monthText = updateMonthSelect.options[updateMonthSelect.selectedIndex]?.text || updateMonthSelect.value;
-      return `${monthText} ${updateYearSelect.value}`;
     }
 
     function lockHomeScroll() {
@@ -1507,6 +1518,7 @@
 
     document.getElementById("exportBtn").addEventListener("click", () => {
       setDropdownOpen(false);
+      if (READ_ONLY) return;
       const blob = new Blob([JSON.stringify(contatti, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
