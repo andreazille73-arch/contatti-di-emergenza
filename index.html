@@ -686,7 +686,7 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-27-v7";
+    const APP_BUILD = "2026-12-29-v8";
     const DEFAULT_CONTATTI = [];
 
     let contatti = loadContatti();
@@ -811,11 +811,14 @@
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function getGroupSurname(group) {
-      const clean = String(group || "").trim().replace(/\s+/g, " ");
-      if (!clean) return "—";
+    function splitSurnameGiven(fullName) {
+      const clean = String(fullName || "").trim().replace(/\s+/g, " ");
+      if (!clean) return { surname: "", given: "", sortKey: "" };
+
       const parts = clean.split(" ");
-      if (parts.length === 1) return parts[0];
+      if (parts.length === 1) {
+        return { surname: parts[0], given: "", sortKey: parts[0].toLowerCase() };
+      }
 
       const particles = new Set([
         "de", "del", "della", "delle", "dello", "dei", "degli",
@@ -826,7 +829,20 @@
       while (startIdx > 1 && particles.has(parts[startIdx - 1].toLowerCase())) {
         startIdx--;
       }
-      return parts.slice(startIdx).join(" ");
+
+      const surname = parts.slice(startIdx).join(" ");
+      const given = parts.slice(0, startIdx).join(" ");
+      return {
+        surname,
+        given,
+        sortKey: `${surname} ${given}`.toLowerCase()
+      };
+    }
+
+    function getGroupSurname(group) {
+      const clean = String(group || "").trim().replace(/\s+/g, " ");
+      if (!clean) return "Senza gruppo";
+      return splitSurnameGiven(clean).surname || clean;
     }
 
     function refreshGroups() {
@@ -968,18 +984,58 @@
         if (jsPDFCtor) {
           const doc = new jsPDFCtor({ orientation: "portrait", unit: "mm", format: "a4" });
           if (typeof doc.autoTable === "function") {
+            const groupsMap = new Map();
+            contatti.forEach(c => {
+              const rawGroup = String(c.gruppo || "").trim() || "Senza gruppo";
+              if (!groupsMap.has(rawGroup)) groupsMap.set(rawGroup, []);
+              groupsMap.get(rawGroup).push(c);
+            });
+
+            const sortedGroups = [...groupsMap.keys()].sort((a, b) =>
+              getGroupSurname(a).localeCompare(getGroupSurname(b), "it", { sensitivity: "base" })
+            );
+
+            const body = [];
+            for (const groupName of sortedGroups) {
+              const groupSurname = getGroupSurname(groupName);
+              const members = [...groupsMap.get(groupName)].sort((a, b) => {
+                const ka = splitSurnameGiven(a.nome);
+                const kb = splitSurnameGiven(b.nome);
+                return ka.sortKey.localeCompare(kb.sortKey, "it", { sensitivity: "base" });
+              });
+
+              body.push([{
+                content: `Gruppo ${groupSurname} (${members.length})`,
+                colSpan: 6,
+                styles: {
+                  fillColor: [219, 234, 254],
+                  textColor: [29, 78, 216],
+                  fontStyle: "bold",
+                  fontSize: 8.5,
+                  cellPadding: { top: 2.2, bottom: 1.8, left: 2.5, right: 2.5 }
+                }
+              }]);
+
+              for (const c of members) {
+                const { surname, given } = splitSurnameGiven(c.nome);
+                const formattedName = given ? `${surname}, ${given}` : (surname || c.nome || "");
+                body.push([
+                  formattedName,
+                  groupSurname,
+                  c.cel || "",
+                  c.tel || "",
+                  c.indirizzo || "",
+                  c.emergenza || ""
+                ]);
+              }
+            }
+
             doc.text(`Contatti di emergenza · Pordenone Comina (${getUpdateLabel()})`, 10, 14);
             doc.autoTable({
               startY: 20,
-              head: [["Nome", "Gruppo", "Cel", "Tel", "Indirizzo", "Emergenza"]],
-              body: contatti.map(c => [
-                c.nome || "",
-                getGroupSurname(c.gruppo),
-                c.cel || "",
-                c.tel || "",
-                c.indirizzo || "",
-                c.emergenza || ""
-              ]),
+              head: [["Cognome, Nome", "Gruppo", "Cel", "Tel", "Indirizzo", "Emergenza"]],
+              body,
+              styles: { fontSize: 7.5, cellPadding: 1.8, overflow: "linebreak" },
               didParseCell: (data) => {
                 if (data.section === "body" && data.column.index === 1) {
                   data.cell.styles.textColor = [29, 78, 216];
