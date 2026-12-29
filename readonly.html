@@ -1,414 +1,109 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="readonly-mode">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#c81e1e" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Contatti PN" />
-  <link rel="manifest" href="./manifest-readonly.json" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.png" />
   <title>Contatti di emergenza – Pordenone Comina</title>
   <style>
     :root {
-      --bg: #eef2f7;
-      --surface: rgba(255, 255, 255, 0.94);
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #5b6b82;
-      --primary: #c81e1e;
-      --primary-soft: #fee2e2;
-      --accent: #1d4ed8;
-      --accent-soft: #dbeafe;
-      --success: #15803d;
-      --border: #dce3ec;
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --bg: #eef2f7; --surface: rgba(255, 255, 255, 0.94); --card: #ffffff;
+      --text: #0f172a; --muted: #5b6b82; --primary: #c81e1e; --primary-soft: #fee2e2;
+      --accent: #1d4ed8; --accent-soft: #dbeafe; --success: #15803d; --border: #dce3ec;
+      --radius-lg: 20px; --radius-md: 14px; --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05); --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
     }
-
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #090d16;
-        --surface: rgba(17, 24, 39, 0.92);
-        --card: #111827;
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --primary: #f87171;
-        --primary-soft: rgba(239, 68, 68, 0.16);
-        --accent: #60a5fa;
-        --accent-soft: rgba(59, 130, 246, 0.18);
-        --success: #4ade80;
-        --border: #243044;
-        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
-        --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.5);
+        --bg: #090d16; --surface: rgba(17, 24, 39, 0.92); --card: #111827;
+        --text: #f8fafc; --muted: #94a3b8; --primary: #f87171; --primary-soft: rgba(239, 68, 68, 0.16);
+        --accent: #60a5fa; --accent-soft: rgba(59, 130, 246, 0.18); --success: #4ade80; --border: #243044;
+        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35); --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.5);
       }
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html:not(.view-list),
-    html:not(.view-list) body {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      overscroll-behavior: none;
-      touch-action: none;
+    html:not(.view-list), html:not(.view-list) body {
+      position: fixed; inset: 0; width: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: none;
     }
-
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at top right, var(--primary-soft), transparent 42%),
-        radial-gradient(circle at 12% 18%, var(--accent-soft), transparent 36%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      min-height: 100dvh;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      background: radial-gradient(circle at top right, var(--primary-soft), transparent 42%), radial-gradient(circle at 12% 18%, var(--accent-soft), transparent 36%), var(--bg);
+      color: var(--text); line-height: 1.45; min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
-
-    html:not(.view-list) .home-view,
-    html:not(.view-list) .bottom-bar,
-    html:not(.view-list) input,
-    html:not(.view-list) select,
-    html:not(.view-list) button {
-      touch-action: manipulation;
-    }
-
     .container { max-width: 960px; margin: 0 auto; }
-
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-      display: none;
-    }
-
+    .top-bar { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(16px); background: var(--surface); border-bottom: 1px solid var(--border); padding: calc(12px + env(safe-area-inset-top)) 16px 12px; display: none; }
     html.view-list .top-bar { display: block; }
-
-    .top-bar-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
+    .top-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .top-bar-title { font-size: 1.05rem; font-weight: 800; flex: 1; }
-
-    .home-view {
-      height: 100dvh;
-      padding: calc(14px + env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      align-items: stretch;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
-    }
-
+    .home-view { height: 100dvh; padding: calc(14px + env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-y: auto; }
     html.view-list .home-view { display: none; }
-
-    .hero-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      margin: auto 0;
-    }
-
-    .title-block {
-      width: 100%;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .home-title {
-      font-size: clamp(1.2rem, 4.2vw, 1.75rem);
-      font-weight: 850;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-
+    .hero-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 11px; margin: auto 0; }
+    .title-block { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .home-title { font-size: clamp(1.2rem, 4.2vw, 1.75rem); font-weight: 850; line-height: 1.15; }
     .home-subtitle { font-size: clamp(0.9rem, 3vw, 1.05rem); color: var(--muted); font-weight: 600; }
-
-    .update-box {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 5px 12px;
-      font-size: 0.83rem;
-      font-weight: 650;
-      color: var(--text);
-    }
-
-    .update-label { color: var(--muted); }
-
-    .ref-inline {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 8px 14px;
-      text-align: center;
-    }
-
-    .ref-label {
-      font-size: 0.66rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      font-weight: 750;
-      margin-bottom: 1px;
-    }
-
+    .update-box { display: inline-flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 5px 10px; font-size: 0.83rem; font-weight: 700; }
+    .ref-inline { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 14px; text-align: center; }
+    .ref-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); font-weight: 750; }
     .ref-name { font-weight: 750; font-size: 0.9rem; }
-    .ref-links { font-size: 0.82rem; margin-top: 1px; }
+    .ref-links { font-size: 0.82rem; }
     .ref-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
-
-    .search-form { display: flex; align-items: center; gap: 8px; width: 100%; }
-    .search-wrap { position: relative; display: flex; align-items: center; flex: 1; }
-
-    input[type="search"] {
-      width: 100%;
-      padding: 11px 38px 11px 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 16px;
-      outline: none;
-    }
-
-    input[type="search"]:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px var(--primary-soft);
-    }
-
-    .clear-search {
-      position: absolute;
-      right: 8px;
-      border: none;
-      background: var(--card);
-      color: var(--muted);
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      display: none;
-      place-items: center;
-    }
-
+    .search-form { display: flex; gap: 8px; width: 100%; }
+    .search-wrap { position: relative; display: flex; flex: 1; }
+    input[type="search"] { width: 100%; padding: 11px 38px 11px 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; }
+    .clear-search { position: absolute; right: 8px; border: none; background: var(--card); color: var(--muted); width: 26px; height: 26px; border-radius: 999px; display: none; place-items: center; }
     .clear-search.visible { display: grid; }
-    .search-btn { padding: 11px 14px; border-radius: 14px; font-size: 1rem; line-height: 1; flex-shrink: 0; }
-
     .group-select-wrap { display: flex; flex-direction: column; gap: 4px; }
     .group-select-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 750; }
-
-    select.group-select {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 16px;
-      font-weight: 650;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 650;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
+    select.group-select { width: 100%; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 650; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; }
+    .chip { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 650; white-space: nowrap; }
     .chip.active { background: var(--text); color: var(--card); border-color: var(--text); }
-
     .list-view { padding: 16px; display: none; }
     html.view-list .list-view { display: block; }
-
-    .stats {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .stats { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
     .saved-badge { color: var(--success); font-weight: 700; }
-
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 15px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+    .card-header { display: flex; justify-content: space-between; gap: 10px; }
     .name { font-size: 1.06rem; font-weight: 750; }
-
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
     .row { font-size: 0.88rem; display: flex; flex-direction: column; gap: 3px; }
-    .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
-    .card a { color: var(--accent); text-decoration: none; word-break: break-word; }
+    .label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .card a { color: var(--accent); text-decoration: none; }
     .phones { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .phone-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 5px 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .emergency-box {
-      background: var(--primary-soft);
-      border-left: 3.5px solid var(--primary);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font-size: 0.84rem;
-    }
-
-    .emergency-box .label { color: var(--primary); }
-
-    button {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: var(--radius-sm);
-      font-size: 0.86rem;
-      font-weight: 650;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-sm { padding: 4px 10px; font-size: 0.76rem; border-radius: 8px; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 14px rgba(185, 28, 28, 0.28);
-    }
-
-    .empty {
-      grid-column: 1 / -1;
-      text-align: center;
-      color: var(--muted);
-      padding: 44px 16px;
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius-lg);
-    }
-
-    .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 30;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-      box-shadow: var(--shadow-md);
-    }
-
-    .bottom-bar-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .bottom-import {
-      width: 100%;
-      max-width: 320px;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-    }
+    .phone-btn { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 10px; font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+    .emergency-box { background: var(--primary-soft); border-left: 3.5px solid var(--primary); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 0.84rem; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 44px 16px; background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius-lg); }
+    button { appearance: none; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 13px; border-radius: var(--radius-sm); font-size: 0.86rem; font-weight: 650; cursor: pointer; }
+    .btn-primary { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; border-color: transparent; }
+    .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; backdrop-filter: blur(16px); background: var(--surface); border-top: 1px solid var(--border); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+    .bottom-bar-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: flex-start; }
+    .dropdown { position: relative; flex: 1; max-width: 240px; }
+    .dropdown-toggle { width: 100%; display: flex; justify-content: space-between; padding: 11px 14px; border-radius: 12px; }
+    .dropdown-menu { display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-md); padding: 6px; flex-direction: column; }
+    .dropdown.open .dropdown-menu { display: flex; }
+    .dropdown-item { width: 100%; text-align: left; border: none; background: transparent; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; }
+    .dropdown-item:hover { background: var(--accent-soft); color: var(--accent); }
   </style>
 </head>
 <body>
   <header class="top-bar">
     <div class="container">
       <div class="top-bar-row">
-        <button type="button" class="btn-sm" id="backHomeBtn">← Home</button>
+        <button type="button" id="backHomeBtn">← Home</button>
         <div class="top-bar-title" id="listTitle">Elenco contatti</div>
       </div>
       <form class="search-form" id="listSearchForm">
         <div class="search-wrap">
-          <input type="search" class="sync-search" id="listSearchInput" placeholder="Cerca nome, via, città, telefono..." aria-label="Cerca contatti" />
+          <input type="search" class="sync-search" id="listSearchInput" placeholder="Cerca nome, via, città, telefono..." />
           <button type="button" class="clear-search sync-clear" aria-label="Svuota ricerca">✕</button>
         </div>
-        <button type="submit" class="btn-primary search-btn" aria-label="Avvia ricerca">🔍</button>
+        <button type="submit" class="btn-primary">🔍</button>
       </form>
-      <div class="chips sync-chips" role="tablist" aria-label="Filtra per gruppo"></div>
+      <div class="chips sync-chips"></div>
     </div>
   </header>
 
@@ -417,12 +112,8 @@
       <div class="title-block">
         <h1 class="home-title">Contatti di emergenza</h1>
         <p class="home-subtitle">Pordenone Comina</p>
-        <div class="update-box">
-          <span class="update-label">Aggiornato il</span>
-          <span id="updateDateText">Dicembre 2026</span>
-        </div>
+        <div class="update-box"><span>Aggiornato il</span><span id="updateFixedLabel">Dicembre 2026</span></div>
       </div>
-
       <div class="ref-inline">
         <div>
           <div class="ref-label">Sorvegliante di circoscrizione</div>
@@ -432,58 +123,44 @@
         <div>
           <div class="ref-label">Coordinatore corpo anziani (CCA)</div>
           <div class="ref-name">Andrea De Lucca</div>
-          <div class="ref-links">
-            <a href="tel:3803830821">Cel 3803830821</a> ·
-            <a href="mailto:deluccandrea@gmail.com">deluccandrea@gmail.com</a>
-          </div>
+          <div class="ref-links"><a href="tel:3803830821">Cel 3803830821</a> · <a href="mailto:deluccandrea@gmail.com">deluccandrea@gmail.com</a></div>
         </div>
       </div>
-
       <form class="search-form" id="homeSearchForm">
         <div class="search-wrap">
-          <input type="search" class="sync-search" id="homeSearchInput" placeholder="Cerca nome, via, città, telefono..." aria-label="Cerca contatti" />
+          <input type="search" class="sync-search" id="homeSearchInput" placeholder="Cerca nome, via, città, telefono..." />
           <button type="button" class="clear-search sync-clear" aria-label="Svuota ricerca">✕</button>
         </div>
-        <button type="submit" class="btn-primary search-btn" aria-label="Avvia ricerca">🔍</button>
+        <button type="submit" class="btn-primary">🔍</button>
       </form>
-
       <div class="group-select-wrap">
         <label class="group-select-label" for="groupSelect">Gruppo</label>
-        <select class="group-select" id="groupSelect">
-          <option value="">Tutti i gruppi</option>
-        </select>
+        <select class="group-select" id="groupSelect"><option value="">Tutti i gruppi</option></select>
       </div>
-
       <button type="button" class="btn-primary" id="openAllBtn">Apri elenco completo</button>
     </section>
   </main>
 
   <section class="container list-view" id="listView">
-    <div class="stats">
-      <span id="stats"></span>
-      <span class="saved-badge" id="savedBadge"></span>
-    </div>
+    <div class="stats"><span id="stats"></span><span class="saved-badge" id="savedBadge"></span></div>
     <div class="grid" id="list"></div>
   </section>
 
   <nav class="bottom-bar" aria-label="Importa backup">
     <div class="bottom-bar-inner">
-      <button type="button" class="bottom-import" id="importBtn">Importa backup</button>
+      <div class="dropdown" id="ioDropdown">
+        <button type="button" class="dropdown-toggle" id="ioToggleBtn" aria-expanded="false"><span>Importa backup</span><span aria-hidden="true">▴</span></button>
+        <div class="dropdown-menu" id="ioMenu">
+          <button type="button" class="dropdown-item" id="importBtn">Importa backup (.json)</button>
+        </div>
+      </div>
       <input type="file" id="importInput" accept="application/json,.json" hidden />
     </div>
   </nav>
 
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
-    const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const MESI = {
-      "01": "Gennaio", "02": "Febbraio", "03": "Marzo", "04": "Aprile",
-      "05": "Maggio", "06": "Giugno", "07": "Luglio", "08": "Agosto",
-      "09": "Settembre", "10": "Ottobre", "11": "Novembre", "12": "Dicembre"
-    };
-
-    const DEFAULT_CONTATTI = [];
-
+    const APP_BUILD = "2026-12-29-v10";
     let contatti = loadContatti();
     let selectedGroup = "";
     let activeQuery = "";
@@ -496,124 +173,79 @@
     const listEl = document.getElementById("list");
     const statsEl = document.getElementById("stats");
     const savedBadge = document.getElementById("savedBadge");
-    const updateDateText = document.getElementById("updateDateText");
+    const ioDropdown = document.getElementById("ioDropdown");
+    const ioToggleBtn = document.getElementById("ioToggleBtn");
     const importBtn = document.getElementById("importBtn");
     const importInput = document.getElementById("importInput");
 
-    function initUpdateLabel() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(UPDATE_DATE_KEY) || "null");
-        if (saved?.month && saved?.year && MESI[saved.month]) {
-          updateDateText.textContent = `${MESI[saved.month]} ${saved.year}`;
-        }
-      } catch (e) {}
-    }
-
     function loadContatti() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_CONTATTI));
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } } catch {}
+      return [];
     }
-
-    function escapeHtml(str) {
+    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function normalizeText(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9@._+\-\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     }
+    function matchesQuery(contact, rawQuery) {
+      const q = normalizeText(rawQuery);
+      if (!q) return true;
+      const terms = q.split(" ").filter(Boolean);
+      const haystack = normalizeText([
+        contact.nome,
+        contact.gruppo,
+        contact.indirizzo,
+        contact.tel,
+        contact.cel,
+        contact.email,
+        contact.famiglia,
+        contact.emergenza
+      ].join(" "));
+      return terms.every(term => {
+        if (term.length === 1) {
+          const re = new RegExp(`(^|\\s)${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+          return re.test(haystack);
+        }
+        return haystack.includes(term);
+      });
+    }
+    function showView(v) { document.documentElement.classList.toggle("view-list", v === "list"); window.scrollTo(0, 0); if (v === "list") render(); }
+    function setDropdownOpen(o) { ioDropdown.classList.toggle("open", o); ioToggleBtn.setAttribute("aria-expanded", String(o)); }
 
-    function lockHomeScroll() {
-      if (!document.documentElement.classList.contains("view-list")) {
-        window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-      }
-    }
-    window.addEventListener("scroll", lockHomeScroll, { passive: true });
-    if (window.visualViewport) window.visualViewport.addEventListener("scroll", lockHomeScroll, { passive: true });
-
-    function showView(view) {
-      document.documentElement.classList.toggle("view-list", view === "list");
-      window.scrollTo({ top: 0, behavior: "auto" });
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-      if (view === "list") render();
-    }
+    ioToggleBtn.addEventListener("click", (e) => { e.stopPropagation(); setDropdownOpen(!ioDropdown.classList.contains("open")); });
+    document.addEventListener("click", (e) => { if (!ioDropdown.contains(e.target)) setDropdownOpen(false); });
+    importBtn.addEventListener("click", (e) => { e.stopPropagation(); importInput.click(); });
 
     function refreshGroups() {
       const counts = new Map();
       contatti.forEach(c => { if (c.gruppo) counts.set(c.gruppo, (counts.get(c.gruppo) || 0) + 1); });
       const groups = [...counts.keys()].sort((a, b) => a.localeCompare(b, "it", { sensitivity: "base" }));
       if (selectedGroup && !groups.includes(selectedGroup)) selectedGroup = "";
-
-      groupSelect.innerHTML = [
-        `<option value="">Tutti i gruppi (${contatti.length})</option>`,
-        ...groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)} (${counts.get(g)})</option>`)
-      ].join("");
+      groupSelect.innerHTML = [`<option value="">Tutti i gruppi (${contatti.length})</option>`, ...groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)} (${counts.get(g)})</option>`)].join("");
       groupSelect.value = selectedGroup;
-
-      const chipsHtml = [
-        `<button type="button" class="chip ${selectedGroup === "" ? "active" : ""}" data-group="">Tutti</button>`,
-        ...groups.map(g => `<button type="button" class="chip ${selectedGroup === g ? "active" : ""}" data-group="${escapeHtml(g)}">${escapeHtml(g)}</button>`)
-      ].join("");
-      chipContainers.forEach(box => {
-        box.innerHTML = chipsHtml;
-        box.querySelectorAll(".chip").forEach(btn =>
-          btn.addEventListener("click", () => {
-            selectedGroup = btn.dataset.group || "";
-            refreshGroups();
-            render();
-          })
-        );
-      });
+      const chipsHtml = [`<button type="button" class="chip ${selectedGroup === "" ? "active" : ""}" data-group="">Tutti</button>`, ...groups.map(g => `<button type="button" class="chip ${selectedGroup === g ? "active" : ""}" data-group="${escapeHtml(g)}">${escapeHtml(g)}</button>`)].join("");
+      chipContainers.forEach(box => { box.innerHTML = chipsHtml; box.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { selectedGroup = b.dataset.group || ""; refreshGroups(); render(); })); });
       listTitle.textContent = selectedGroup ? `Gruppo ${selectedGroup}` : "Elenco contatti";
     }
 
-    function syncSearchValues(val) {
-      searchInputs.forEach(inp => { if (inp.value !== val) inp.value = val; });
-      clearBtns.forEach(btn => btn.classList.toggle("visible", val.length > 0));
-    }
-
-    function runSearch(sourceInput) {
-      const q = (sourceInput?.value || "").trim();
-      syncSearchValues(q);
-      activeQuery = q.toLowerCase();
-      showView("list");
-    }
+    function syncSearch(val) { searchInputs.forEach(i => { if (i.value !== val) i.value = val; }); clearBtns.forEach(b => b.classList.toggle("visible", val.length > 0)); }
+    function runSearch(inp) { const q = (inp?.value || "").trim(); syncSearch(q); activeQuery = q; showView("list"); }
 
     function render() {
-      const filtered = contatti.filter(c => {
-        if (selectedGroup && c.gruppo !== selectedGroup) return false;
-        if (!activeQuery) return true;
-        return [c.nome, c.gruppo, c.indirizzo, c.tel, c.cel, c.email, c.famiglia, c.emergenza]
-          .join(" ")
-          .toLowerCase()
-          .includes(activeQuery);
-      });
-
-      statsEl.textContent = activeQuery
-        ? `${filtered.length} risultati per "${activeQuery}" (su ${contatti.length})`
-        : `${filtered.length} contatti su ${contatti.length}`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty">${contatti.length === 0 ? "Nessun contatto salvato. Usa «Importa backup» qui sotto." : "Nessun contatto trovato."}</div>`;
-        return;
-      }
-
+      const normalizedQuery = normalizeText(activeQuery);
+      const filtered = contatti.filter(c => (!selectedGroup || c.gruppo === selectedGroup) && (!normalizedQuery || matchesQuery(c, normalizedQuery)));
+      statsEl.textContent = activeQuery ? `${filtered.length} risultati per "${activeQuery}" (su ${contatti.length})` : `${filtered.length} contatti su ${contatti.length}`;
+      if (!filtered.length) { listEl.innerHTML = `<div class="empty">${contatti.length === 0 ? "Nessun contatto salvato in locale. Usa «Importa backup» in basso." : "Nessun contatto trovato."}</div>`; return; }
       listEl.innerHTML = filtered.map(c => {
         const mapsUrl = c.indirizzo ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.indirizzo)}` : "";
         return `
           <article class="card">
-            <div class="card-header">
-              <div class="name">${escapeHtml(c.nome)}</div>
-              <span class="badge">${escapeHtml(c.gruppo)}</span>
-            </div>
+            <div class="card-header"><div class="name">${escapeHtml(c.nome)}</div><span class="badge">${escapeHtml(c.gruppo)}</span></div>
             ${c.indirizzo ? `<div class="row"><span class="label">Indirizzo</span><a href="${mapsUrl}" target="_blank" rel="noopener">${escapeHtml(c.indirizzo)}</a></div>` : ""}
             ${(c.cel || c.tel) ? `<div class="row"><span class="label">Telefono</span><div class="phones">${c.cel ? `<a class="phone-btn" href="tel:${escapeHtml(c.cel)}">Cel ${escapeHtml(c.cel)}</a>` : ""}${c.tel ? `<a class="phone-btn" href="tel:${escapeHtml(c.tel)}">Tel ${escapeHtml(c.tel)}</a>` : ""}</div></div>` : ""}
             ${c.email ? `<div class="row"><span class="label">Email</span><a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a></div>` : ""}
@@ -624,72 +256,41 @@
       }).join("");
     }
 
-    importBtn.addEventListener("click", () => importInput.click());
+    searchInputs.forEach(i => i.addEventListener("input", () => {
+      syncSearch(i.value);
+      if (document.documentElement.classList.contains("view-list")) {
+        activeQuery = i.value.trim();
+        render();
+      }
+    }));
+    clearBtns.forEach(b => b.addEventListener("click", () => { syncSearch(""); activeQuery = ""; if (document.documentElement.classList.contains("view-list")) render(); }));
+    document.getElementById("homeSearchForm").addEventListener("submit", (e) => { e.preventDefault(); runSearch(document.getElementById("homeSearchInput")); });
+    document.getElementById("listSearchForm").addEventListener("submit", (e) => { e.preventDefault(); runSearch(document.getElementById("listSearchInput")); });
+    groupSelect.addEventListener("change", () => { selectedGroup = groupSelect.value || ""; refreshGroups(); showView("list"); });
+    document.getElementById("openAllBtn").addEventListener("click", () => { selectedGroup = ""; activeQuery = ""; syncSearch(""); refreshGroups(); showView("list"); });
+    document.getElementById("backHomeBtn").addEventListener("click", () => showView("home"));
 
     importInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      setDropdownOpen(false);
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed)) throw new Error("Formato non valido");
+          if (!Array.isArray(parsed)) throw new Error();
           contatti = parsed;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(contatti));
-          refreshGroups();
-          showView("list");
           savedBadge.textContent = "Backup importato!";
-          setTimeout(() => { if (savedBadge.textContent === "Backup importato!") savedBadge.textContent = ""; }, 3000);
-        } catch {
-          alert("File JSON non valido.");
-        }
+          refreshGroups(); showView("list");
+        } catch { alert("File JSON non valido."); }
       };
-      reader.readAsText(file);
-      e.target.value = "";
+      reader.readAsText(file); e.target.value = "";
     });
 
-    groupSelect.addEventListener("change", () => {
-      selectedGroup = groupSelect.value || "";
-      refreshGroups();
-      showView("list");
-    });
-
-    searchInputs.forEach(inp => {
-      inp.addEventListener("input", () => { syncSearchValues(inp.value); lockHomeScroll(); });
-      inp.addEventListener("focus", () => setTimeout(lockHomeScroll, 50));
-    });
-
-    clearBtns.forEach(btn =>
-      btn.addEventListener("click", () => {
-        syncSearchValues("");
-        activeQuery = "";
-        if (document.documentElement.classList.contains("view-list")) render();
-      })
-    );
-
-    document.getElementById("homeSearchForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      runSearch(document.getElementById("homeSearchInput"));
-    });
-
-    document.getElementById("listSearchForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      runSearch(document.getElementById("listSearchInput"));
-    });
-
-    document.getElementById("openAllBtn").addEventListener("click", () => {
-      selectedGroup = "";
-      activeQuery = "";
-      syncSearchValues("");
-      refreshGroups();
-      showView("list");
-    });
-
-    document.getElementById("backHomeBtn").addEventListener("click", () => showView("home"));
-
-    initUpdateLabel();
-    refreshGroups();
-    render();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register(`./sw.js?v=${APP_BUILD}`).catch(() => {}));
+    }
+    refreshGroups(); render();
   </script>
 </body>
 </html>
