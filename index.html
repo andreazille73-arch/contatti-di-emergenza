@@ -686,7 +686,7 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-29-v8";
+    const APP_BUILD = "2026-12-29-v9";
     const DEFAULT_CONTATTI = [];
 
     let contatti = loadContatti();
@@ -982,7 +982,7 @@
         await ensurePdfLibraries();
         const jsPDFCtor = window.jspdf?.jsPDF;
         if (jsPDFCtor) {
-          const doc = new jsPDFCtor({ orientation: "portrait", unit: "mm", format: "a4" });
+          const doc = new jsPDFCtor({ orientation: "landscape", unit: "mm", format: "a4" });
           if (typeof doc.autoTable === "function") {
             const groupsMap = new Map();
             contatti.forEach(c => {
@@ -1006,7 +1006,7 @@
 
               body.push([{
                 content: `Gruppo ${groupSurname} (${members.length})`,
-                colSpan: 6,
+                colSpan: 8,
                 styles: {
                   fillColor: [219, 234, 254],
                   textColor: [29, 78, 216],
@@ -1024,18 +1024,21 @@
                   groupSurname,
                   c.cel || "",
                   c.tel || "",
+                  c.email || "",
                   c.indirizzo || "",
+                  c.famiglia || "",
                   c.emergenza || ""
                 ]);
               }
             }
 
-            doc.text(`Contatti di emergenza · Pordenone Comina (${getUpdateLabel()})`, 10, 14);
+            doc.text(`Contatti di emergenza · Pordenone Comina (${getUpdateLabel()})`, 10, 13);
             doc.autoTable({
-              startY: 20,
-              head: [["Cognome, Nome", "Gruppo", "Cel", "Tel", "Indirizzo", "Emergenza"]],
+              startY: 18,
+              margin: { left: 8, right: 8 },
+              head: [["Cognome, Nome", "Gruppo", "Cel", "Tel", "Email", "Indirizzo", "Famiglia", "Emergenza"]],
               body,
-              styles: { fontSize: 7.5, cellPadding: 1.8, overflow: "linebreak" },
+              styles: { fontSize: 7.2, cellPadding: 1.6, overflow: "linebreak", valign: "top" },
               didParseCell: (data) => {
                 if (data.section === "body" && data.column.index === 1) {
                   data.cell.styles.textColor = [29, 78, 216];
