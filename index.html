@@ -686,7 +686,7 @@
   <script>
     const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
     const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-    const APP_BUILD = "2026-12-29-v9";
+    const APP_BUILD = "2026-12-29-v10";
     const DEFAULT_CONTATTI = [];
 
     let contatti = loadContatti();
@@ -811,6 +811,41 @@
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9@._+\-\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function matchesQuery(contact, rawQuery) {
+      const q = normalizeText(rawQuery);
+      if (!q) return true;
+
+      const terms = q.split(" ").filter(Boolean);
+      const haystack = normalizeText([
+        contact.nome,
+        contact.gruppo,
+        contact.indirizzo,
+        contact.tel,
+        contact.cel,
+        contact.email,
+        contact.famiglia,
+        contact.emergenza
+      ].join(" "));
+
+      return terms.every(term => {
+        if (term.length === 1) {
+          const re = new RegExp(`(^|\\s)${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+          return re.test(haystack);
+        }
+        return haystack.includes(term);
+      });
+    }
+
     function splitSurnameGiven(fullName) {
       const clean = String(fullName || "").trim().replace(/\s+/g, " ");
       if (!clean) return { surname: "", given: "", sortKey: "" };
@@ -896,16 +931,21 @@
 
     function runSearch(sourceInput) {
       const q = (sourceInput?.value || "").trim();
-      syncSearchValues(q); activeQuery = q.toLowerCase(); showView("list");
+      syncSearchValues(q);
+      activeQuery = q;
+      showView("list");
     }
 
     function render() {
+      const normalizedQuery = normalizeText(activeQuery);
       const filtered = contatti.map((c, idx) => ({ c, idx })).filter(({ c }) => {
         if (selectedGroup && c.gruppo !== selectedGroup) return false;
-        if (!activeQuery) return true;
-        return [c.nome, c.gruppo, c.indirizzo, c.tel, c.cel, c.email, c.famiglia, c.emergenza].join(" ").toLowerCase().includes(activeQuery);
+        if (!normalizedQuery) return true;
+        return matchesQuery(c, normalizedQuery);
       });
-      statsEl.textContent = activeQuery ? `${filtered.length} risultati per "${activeQuery}" (su ${contatti.length})` : `${filtered.length} contatti su ${contatti.length}`;
+      statsEl.textContent = activeQuery
+        ? `${filtered.length} risultati per "${activeQuery}" (su ${contatti.length})`
+        : `${filtered.length} contatti su ${contatti.length}`;
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="empty">${contatti.length === 0 ? "Nessun contatto salvato in locale." : "Nessun contatto trovato."}</div>`;
         return;
@@ -928,8 +968,22 @@
       }).join("");
     }
 
-    searchInputs.forEach(inp => { inp.addEventListener("input", () => { syncSearchValues(inp.value); lockHomeScroll(); }); inp.addEventListener("focus", () => setTimeout(lockHomeScroll, 50)); });
-    clearBtns.forEach(btn => btn.addEventListener("click", () => { syncSearchValues(""); activeQuery = ""; if (document.documentElement.classList.contains("view-list")) render(); }));
+    searchInputs.forEach(inp => {
+      inp.addEventListener("input", () => {
+        syncSearchValues(inp.value);
+        lockHomeScroll();
+        if (document.documentElement.classList.contains("view-list")) {
+          activeQuery = inp.value.trim();
+          render();
+        }
+      });
+      inp.addEventListener("focus", () => setTimeout(lockHomeScroll, 50));
+    });
+    clearBtns.forEach(btn => btn.addEventListener("click", () => {
+      syncSearchValues("");
+      activeQuery = "";
+      if (document.documentElement.classList.contains("view-list")) render();
+    }));
     document.getElementById("homeSearchForm").addEventListener("submit", (e) => { e.preventDefault(); runSearch(document.getElementById("homeSearchInput")); });
     document.getElementById("listSearchForm").addEventListener("submit", (e) => { e.preventDefault(); runSearch(document.getElementById("listSearchInput")); });
     document.getElementById("openAllBtn").addEventListener("click", () => { selectedGroup = ""; activeQuery = ""; syncSearchValues(""); refreshGroups(); showView("list"); });
