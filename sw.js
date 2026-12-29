@@ -1,4 +1,4 @@
-const CACHE_NAME = "contatti-emergenza-pn-comina-v61";
+const CACHE_NAME = "contatti-emergenza-pn-comina-v62";
 const ASSETS = [
   "./",
   "./index.html",
