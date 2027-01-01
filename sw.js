@@ -1,4 +1,4 @@
-const CACHE_NAME = "emergenze-pn-comina-2027-01-01-v7";
+const CACHE_NAME = "emergenze-pn-comina-2027-01-01-v8";
 const ASSETS = [
   "./",
   "./index.html",
