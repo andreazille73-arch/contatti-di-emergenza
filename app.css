@@ -72,7 +72,6 @@ mark {
   border-radius: 4px;
 }
 
-/* Header elenco */
 .top-bar {
   display: none;
   position: sticky;
@@ -99,7 +98,6 @@ html.view-list .top-bar { display: block; }
 }
 .net-dot.offline { background: var(--primary); }
 
-/* Home */
 .home-view {
   min-height: calc(100dvh - 84px);
   padding: calc(18px + env(safe-area-inset-top)) 16px 24px;
@@ -285,7 +283,6 @@ select.group-select {
 
 .chip.active { background: var(--text); color: var(--card); border-color: var(--text); }
 
-/* Lista contatti */
 .list-view { display: none; padding: 18px 16px 26px; }
 html.view-list .list-view { display: block; }
 
@@ -380,7 +377,6 @@ html.view-list .list-view { display: block; }
   border-radius: var(--radius-lg);
 }
 
-/* Bottoni & Bottom bar */
 button {
   appearance: none;
   border: 1px solid var(--border);
