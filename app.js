@@ -1,7 +1,9 @@
 (() => {
   const STORAGE_KEY = "contatti_emergenza_pn_comina_v1";
   const UPDATE_DATE_KEY = "contatti_emergenza_pn_comina_updated_v1";
-  const APP_BUILD = "2027-01-01-v5";
+  const APP_BUILD = "2027-01-01-v6";
+  const OBF_MAGIC = "EPN_OBF_V1";
+  const OBF_KEY = "PN_COMINA_OBF_2027";
   const isReadOnly = document.documentElement.dataset.mode === "readonly";
 
   let contatti = loadContatti();
@@ -55,6 +57,54 @@
       .replace(/[^a-z0-9@._+\-\s]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
+  }
+
+  function bytesToBase64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function xorWithKey(bytes, saltBytes) {
+    const keyBytes = new TextEncoder().encode(OBF_KEY);
+    const out = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) {
+      const k = keyBytes[i % keyBytes.length] ^ saltBytes[i % saltBytes.length];
+      out[i] = bytes[i] ^ k;
+    }
+    return out;
+  }
+
+  function obfuscateBackupPayload(payloadObj) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const plain = new TextEncoder().encode(JSON.stringify(payloadObj));
+    const masked = xorWithKey(plain, salt);
+    return {
+      format: OBF_MAGIC,
+      salt: bytesToBase64(salt),
+      data: bytesToBase64(masked)
+    };
+  }
+
+  function deobfuscateBackupPayload(obfObj) {
+    if (obfObj?.format !== OBF_MAGIC) throw new Error("Formato non riconosciuto");
+    const salt = base64ToBytes(obfObj.salt);
+    const masked = base64ToBytes(obfObj.data);
+    const plain = xorWithKey(masked, salt);
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function extractContactsList(parsed) {
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && Array.isArray(parsed.contatti)) return parsed.contatti;
+    return null;
   }
 
   function loadScript(src) {
@@ -150,8 +200,8 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-        if (parsed && Array.isArray(parsed.contatti)) return parsed.contatti;
+        const list = extractContactsList(parsed);
+        if (list) return list;
       }
     } catch {}
     return [];
@@ -431,25 +481,28 @@
   });
 
   $("importBtn")?.addEventListener("click", (e) => { e.stopPropagation(); importInput?.click(); });
-  importInput?.addEventListener("change", (e) => {
+  importInput?.addEventListener("change", async (e) => {
     setDropdownOpen(false);
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(reader.result);
-        const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.contatti) ? parsed.contatti : null);
-        if (!list) throw new Error();
-        contatti = list;
-        saveContatti("Backup importato!");
-        showView("list");
-      } catch {
-        showToast("File JSON non valido");
-      }
-    };
-    reader.readAsText(file);
     e.target.value = "";
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const source = parsed && parsed.format === OBF_MAGIC
+        ? deobfuscateBackupPayload(parsed)
+        : parsed;
+
+      const list = extractContactsList(source);
+      if (!list) throw new Error("Struttura non valida");
+
+      contatti = list;
+      saveContatti("Backup importato!");
+      showView("list");
+    } catch {
+      showToast("File JSON non valido");
+    }
   });
 
   let openEdit = () => {};
@@ -515,20 +568,25 @@
 
     $("exportBtn")?.addEventListener("click", () => {
       setDropdownOpen(false);
-      const payload = {
-        app: "Contatti di emergenza – Pordenone Comina",
-        versione: 1,
-        aggiornato: getUpdateLabel(),
-        contatti
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "contatti-emergenza-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Backup esportato");
+      try {
+        const payload = {
+          app: "Contatti di emergenza – Pordenone Comina",
+          versione: 1,
+          aggiornato: getUpdateLabel(),
+          contatti
+        };
+        const obfuscated = obfuscateBackupPayload(payload);
+        const blob = new Blob([JSON.stringify(obfuscated, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "contatti-emergenza-backup.obf.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup esportato");
+      } catch {
+        showToast("Errore durante l'esportazione");
+      }
     });
 
     $("exportPdfBtn")?.addEventListener("click", async () => {
