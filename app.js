@@ -548,4 +548,116 @@
       const jsPDFCtor = window.jspdf.jsPDF;
       const doc = new jsPDFCtor({ orientation: "landscape", unit: "mm", format: "a4" });
 
-      const groupsMap
+      const groupsMap = new Map();
+      contatti.forEach((c) => {
+        const rawGroup = String(c.gruppo || "").trim() || "Senza gruppo";
+        if (!groupsMap.has(rawGroup)) groupsMap.set(rawGroup, []);
+        groupsMap.get(rawGroup).push(c);
+      });
+
+      const sortedGroups = [...groupsMap.keys()].sort((a, b) =>
+        getGroupSurname(a).localeCompare(getGroupSurname(b), "it", { sensitivity: "base" })
+      );
+
+      const body = [];
+      for (const groupName of sortedGroups) {
+        const groupSurname = getGroupSurname(groupName);
+        const members = [...groupsMap.get(groupName)].sort((a, b) =>
+          splitSurnameGiven(a.nome).sortKey.localeCompare(splitSurnameGiven(b.nome).sortKey, "it", { sensitivity: "base" })
+        );
+
+        body.push([{
+          content: `Gruppo ${groupSurname} (${members.length})`,
+          colSpan: 8,
+          styles: {
+            fillColor: [219, 234, 254],
+            textColor: [29, 78, 216],
+            fontStyle: "bold",
+            fontSize: 8.5,
+            cellPadding: { top: 2.2, bottom: 1.8, left: 2.5, right: 2.5 }
+          }
+        }]);
+
+        for (const c of members) {
+          const { surname, given } = splitSurnameGiven(c.nome);
+          const formattedName = given ? `${surname}, ${given}` : (surname || c.nome || "");
+          body.push([
+            formattedName,
+            groupSurname,
+            c.cel || "",
+            c.tel || "",
+            c.email || "",
+            c.indirizzo || "",
+            c.famiglia || "",
+            c.emergenza || ""
+          ]);
+        }
+      }
+
+      const title = `Contatti di emergenza · Pordenone Comina (${getUpdateLabel()})`;
+      doc.setFontSize(12);
+      doc.text(title, 8, 12);
+      doc.autoTable({
+        startY: 16,
+        margin: { left: 8, right: 8 },
+        head: [["Cognome, Nome", "Gruppo", "Cel", "Tel", "Email", "Indirizzo", "Famiglia", "Emergenza"]],
+        body,
+        styles: { fontSize: 7.2, cellPadding: 1.6, overflow: "linebreak", valign: "top" },
+        didParseCell: (data) => {
+          if (data.section === "body" && data.column.index === 1) {
+            data.cell.styles.textColor = [29, 78, 216];
+            data.cell.styles.fontStyle = "bold";
+          }
+        },
+        didDrawPage: (data) => {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(8);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`Pagina ${data.pageNumber} di ${pageCount}`, doc.internal.pageSize.getWidth() - 8, doc.internal.pageSize.getHeight() - 6, { align: "right" });
+        }
+      });
+      doc.save("contatti-emergenza-pordenone-comina.pdf");
+      showToast("PDF generato");
+    });
+
+    $("shareReadOnlyBtn")?.addEventListener("click", async () => {
+      setDropdownOpen(false);
+      const shareUrl = new URL("./readonly.html", window.location.href).toString();
+      if (navigator.share) {
+        try { await navigator.share({ title: "Contatti di emergenza – Pordenone Comina", url: shareUrl }); return; }
+        catch (err) { if (err?.name === "AbortError") return; }
+      }
+      await copyToClipboard(shareUrl, "Link sola lettura");
+    });
+
+    $("resetBtn")?.addEventListener("click", () => {
+      setDropdownOpen(false);
+      if (confirm("Vuoi svuotare l'elenco salvato in locale su questo dispositivo?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        contatti = [];
+        selectedGroup = "";
+        activeQuery = "";
+        syncSearchValues("");
+        refreshKpis();
+        refreshGroups();
+        render();
+        showToast("Elenco locale svuotato");
+      }
+    });
+  }
+
+  window.addEventListener("online", updateNetworkIndicator);
+  window.addEventListener("offline", updateNetworkIndicator);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register(`./sw.js?v=${APP_BUILD}`).catch(() => {});
+    });
+  }
+
+  updateNetworkIndicator();
+  initUpdateSelectors();
+  refreshKpis();
+  refreshGroups();
+  render();
+})();
