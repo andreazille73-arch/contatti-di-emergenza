@@ -1,4 +1,4 @@
-const CACHE_NAME = "emergenze-pn-comina-2027-01-01-v5";
+const CACHE_NAME = "emergenze-pn-comina-2027-01-01-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,9 +6,7 @@ const ASSETS = [
   "./app.css",
   "./app.js",
   "./manifest.json",
-  "./icon-512.png",
-  "./jspdf.umd.min.js",
-  "./jspdf.plugin.autotable.min.js"
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
